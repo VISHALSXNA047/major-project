@@ -7,6 +7,8 @@ const rateLimit = require('express-rate-limit');
 const httpStatus = require('http-status');
 const config = require('./config');
 const { errorConverter, errorHandler } = require('./common/middleware/error');
+const swaggerUi = require('swagger-ui-express');
+const specs = require('./config/swagger');
 
 const authRoutes = require('./modules/auth/auth.routes');
 const userRoutes = require('./modules/user/user.routes');
@@ -33,6 +35,9 @@ if (config.env === 'production') {
 
 // Compression
 app.use(compression());
+
+// Swagger Docs
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 
 // Logging Middleware
 if (config.env !== 'test') {
