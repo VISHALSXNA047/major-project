@@ -1,4 +1,4 @@
-const { redisClient } = require('../database/redis');
+const { redisClient } = require('../../database/redis');
 
 /**
  * Cache Wrapper

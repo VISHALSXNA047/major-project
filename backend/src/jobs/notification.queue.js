@@ -1,5 +1,5 @@
 const { Queue } = require('bullmq');
-const config = require('../../config');
+const config = require('../config');
 
 const notificationQueue = new Queue('notificationQueue', {
   connection: {
