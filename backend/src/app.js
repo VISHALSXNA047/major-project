@@ -1,0 +1,40 @@
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const morgan = require('morgan');
+const httpStatus = require('http-status');
+const config = require('./config');
+const logger = require('./common/logger');
+
+const app = express();
+
+// Security Middleware
+app.use(helmet());
+
+// Logging Middleware
+if (config.env !== 'test') {
+  app.use(morgan('dev'));
+}
+
+// Body Parsing
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// CORS
+app.use(cors());
+app.options('*', cors());
+
+// Base Route
+app.get('/', (req, res) => {
+  res.status(httpStatus.OK).send('College ERP SaaS API Foundation Ready');
+});
+
+// 404 handler
+app.use((req, res, next) => {
+  res.status(httpStatus.NOT_FOUND).send({
+    success: false,
+    message: 'Resource not found',
+  });
+});
+
+module.exports = app;
