@@ -5,7 +5,7 @@ import {
   IconButton
 } from '@mui/material';
 import { Bell, Info, AlertTriangle, CheckCircle } from 'lucide-react';
-import engagementService from '../services/engagementService';
+import engagementService from '../../services/engagementService';
 
 const NotificationFeed = () => {
   const [notifications, setNotifications] = useState([]);
