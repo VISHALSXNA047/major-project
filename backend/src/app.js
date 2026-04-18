@@ -31,6 +31,7 @@ app.options('*', cors());
 // API Routes
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', userRoutes);
+app.use('/api/v1/attendance', attendanceRoutes);
 
 // Base Route
 app.get('/', (req, res) => {
