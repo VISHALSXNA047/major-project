@@ -4,10 +4,10 @@ const logger = require('../common/logger');
 
 const connectDB = async () => {
   try {
-    await mongoose.connect(config.mongodb.uri, config.mongodb.options);
-    logger.info('Connected to MongoDB');
+    const conn = await mongoose.connect(config.mongodb.uri, config.mongodb.options);
+    logger.info(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
-    logger.error('Could not connect to MongoDB', error);
+    logger.error(`Error connecting to MongoDB: ${error.message}`);
     process.exit(1);
   }
 };

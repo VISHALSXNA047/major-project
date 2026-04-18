@@ -1,5 +1,12 @@
 const winston = require('winston');
-const config = require('../../config');
+require('dotenv').config();
+
+const config = {
+  env: process.env.NODE_ENV || 'development',
+  logger: {
+    level: process.env.LOG_LEVEL || 'info',
+  },
+};
 
 const enumerateErrorFormat = winston.format((info) => {
   if (info instanceof Error) {
