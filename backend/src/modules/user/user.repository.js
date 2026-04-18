@@ -1,5 +1,4 @@
-const User = require('./user.model');
-const { StudentProfile, FacultyProfile } = require('./profile.model');
+const { User, StudentProfile, FacultyProfile } = require('./user.model');
 
 /**
  * User Repository
@@ -7,11 +6,11 @@ const { StudentProfile, FacultyProfile } = require('./profile.model');
  */
 class UserRepository {
   async findById(id) {
-    return User.findById(id);
+    return User.findById(id).populate('profileRef');
   }
 
   async findByEmail(email) {
-    return User.findOne({ email });
+    return User.findOne({ email }).populate('profileRef');
   }
 
   async update(id, updateBody) {
@@ -20,15 +19,23 @@ class UserRepository {
 
   // Profile Specific
   async findStudentProfile(userId) {
-    return StudentProfile.findOne({ user: userId });
+    return StudentProfile.findOne({ userId });
   }
 
   async findFacultyProfile(userId) {
-    return FacultyProfile.findOne({ user: userId });
+    return FacultyProfile.findOne({ userId });
   }
 
   async updateStudentProfile(userId, updateData) {
-    return StudentProfile.findOneAndUpdate({ user: userId }, updateData, { new: true });
+    return StudentProfile.findOneAndUpdate({ userId }, updateData, { new: true });
+  }
+
+  async createStudentProfile(data) {
+    return StudentProfile.create(data);
+  }
+
+  async createFacultyProfile(data) {
+    return FacultyProfile.create(data);
   }
 }
 

@@ -7,7 +7,7 @@ const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
  * Managing identity feeds and profile lifecycle actions
  */
 class UserController {
-  getMe = catchAsync(async (req, res) => {
+  getMyProfile = catchAsync(async (req, res) => {
     const data = await userService.getProfile(req.user.id, req.user.role);
     sendResponse(res, {
       statusCode: httpStatus.OK,
@@ -37,7 +37,7 @@ class UserController {
     });
   });
 
-  approveStudentProfile = catchAsync(async (req, res) => {
+  handleHODApproval = catchAsync(async (req, res) => {
     const { studentId } = req.params;
     const { approved } = req.body;
     
