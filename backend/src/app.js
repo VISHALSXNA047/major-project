@@ -7,8 +7,12 @@ const config = require('./config');
 const { errorConverter, errorHandler } = require('./common/middleware/error.middleware');
 const { ApiError } = require('./common/utils');
 
+const swaggerUi = require('swagger-ui-express');
+const specs = require('./config/swagger');
+
 // Import Routes
 const authRoutes = require('./modules/auth/auth.routes');
+const userRoutes = require('./modules/user/user.routes');
 const attendanceRoutes = require('./modules/attendance/attendance.routes');
 const marksRoutes = require('./modules/marks/marks.routes');
 const timetableRoutes = require('./modules/timetable/timetable.routes');
@@ -25,6 +29,9 @@ if (config.env !== 'test') {
   app.use(morgan('dev'));
 }
 
+// Swagger API Docs
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
+
 // Parse json request body
 app.use(express.json());
 
@@ -37,6 +44,7 @@ app.options('*', cors());
 
 // API Routes
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/attendance', attendanceRoutes);
 app.use('/api/v1/marks', marksRoutes);
 app.use('/api/v1/timetable', timetableRoutes);
