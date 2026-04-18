@@ -18,11 +18,11 @@ class AssignmentRepository {
   }
 
   async listAssignmentsBySubject(subjectId, tenantId) {
-    return Assignment.find({ subject: subjectId, tenantId }).sort({ deadline: 1 });
+    return Assignment.find({ subjectId, tenantId }).sort({ deadline: 1 });
   }
 
   async listSubmissionsByAssignment(assignmentId, tenantId) {
-    return Submission.find({ assignment: assignmentId, tenantId }).populate('student', 'name email');
+    return Submission.find({ assignmentId, tenantId }).populate('studentId', 'name email');
   }
 }
 

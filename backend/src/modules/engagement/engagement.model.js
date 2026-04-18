@@ -55,16 +55,6 @@ const notificationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const auditLogSchema = new mongoose.Schema(
-  {
-    tenantId: { type: String, required: true, index: true },
-    action: { type: String, required: true },
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    module: { type: String, required: true },
-    timestamp: { type: Date, default: Date.now },
-  },
-  { timestamps: false }
-);
 
 module.exports = {
   Fees: mongoose.model('Fees', feeSchema),
@@ -72,5 +62,4 @@ module.exports = {
   Assignment: mongoose.model('Assignment', assignmentSchema),
   Submission: mongoose.model('Submission', submissionSchema),
   Notification: mongoose.model('Notification', notificationSchema),
-  AuditLog: mongoose.model('AuditLog', auditLogSchema),
 };

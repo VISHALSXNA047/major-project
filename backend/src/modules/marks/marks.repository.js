@@ -1,4 +1,4 @@
-const { Marks } = require('../academic/operations.model');
+const { Marks } = require('../academic/academic.model');
 const AuditLog = require('../../common/logger/audit.model');
 
 /**

@@ -1,4 +1,4 @@
-const { Attendance } = require('../academic/operations.model');
+const { Attendance } = require('../academic/academic.model');
 
 /**
  * Attendance Repository

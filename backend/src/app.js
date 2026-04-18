@@ -50,7 +50,6 @@ app.use(express.urlencoded({ extended: true }));
 
 // CORS
 app.use(cors());
-app.options('*', cors());
 
 // API Routes
 app.use('/api/v1/auth', authRoutes);

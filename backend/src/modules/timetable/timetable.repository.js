@@ -1,4 +1,4 @@
-const { Timetable } = require('../academic/operations.model');
+const { Timetable } = require('../academic/academic.model');
 
 /**
  * Timetable Repository

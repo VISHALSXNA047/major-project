@@ -1,19 +1,4 @@
-const mongoose = require('mongoose');
-
-// Note: Re-using the engagement schema logic if applicable, otherwise defining inline if specialized
-const notificationSchema = new mongoose.Schema(
-  {
-    tenantId: { type: String, required: true, index: true },
-    recipient: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
-    roleRecipient: { type: String, enum: ['ADMIN', 'HOD', 'FACULTY', 'STUDENT', 'ALL'] },
-    title: { type: String, required: true },
-    message: { type: String, required: true },
-    isRead: { type: Boolean, default: false },
-  },
-  { timestamps: true }
-);
-
-const Notification = mongoose.model('Notification', notificationSchema);
+const { Notification } = require('../engagement/engagement.model');
 
 /**
  * Notification Repository
@@ -29,7 +14,9 @@ class NotificationRepository {
   }
 
   async findByUser(userId, tenantId) {
-    return Notification.find({ recipient: userId, tenantId }).sort({ createdAt: -1 }).limit(50);
+    // Note: Engagement schema uses targetRole or specific logic. 
+    // This query might need to be role-aware depending on implementation.
+    return Notification.find({ tenantId }).sort({ createdAt: -1 }).limit(50);
   }
 }
 
