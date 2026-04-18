@@ -1,0 +1,118 @@
+{
+	"info": {
+		"name": "College ERP SaaS API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login",
+					"request": {
+						"method": "POST",
+						"url": "{{baseUrl}}/auth/login",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin@college.edu\",\n  \"password\": \"AdminPassword123\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Refresh Token",
+					"request": {
+						"method": "POST",
+						"url": "{{baseUrl}}/auth/refresh",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Get User Profile",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/users/me",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Academic",
+			"item": [
+				{
+					"name": "Mark Attendance",
+					"request": {
+						"method": "POST",
+						"url": "{{baseUrl}}/attendance/mark",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "[\n  {\n    \"student\": \"650a1234...\",\n    \"subject\": \"650b5678...\",\n    \"date\": \"2026-04-18\",\n    \"status\": \"PRESENT\"\n  }\n]"
+						}
+					}
+				},
+				{
+					"name": "Add Marks",
+					"request": {
+						"method": "POST",
+						"url": "{{baseUrl}}/marks/add",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"student\": \"650a...\",\n  \"subject\": \"650b...\",\n  \"marksObtained\": 85,\n  \"maxMarks\": 100\n}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Finance",
+			"item": [
+				{
+					"name": "Get Student Fee Summary",
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/fees/summary/{{studentId}}",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						]
+					}
+				},
+				{
+					"name": "Pay Fees",
+					"request": {
+						"method": "POST",
+						"url": "{{baseUrl}}/fees/transaction",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"student\": \"{{studentId}}\",\n  \"amount\": 5000,\n  \"type\": \"PAYMENT\",\n  \"method\": \"ONLINE\"\n}"
+						}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+		{ "key": "token", "value": "jwt_access_token" },
+		{ "key": "refreshToken", "value": "jwt_refresh_token" },
+		{ "key": "studentId", "value": "student_object_id" }
+	]
+}

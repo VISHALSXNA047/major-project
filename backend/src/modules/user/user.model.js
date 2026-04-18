@@ -1,8 +1,13 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
+const validator = require('validator');
 
 const userSchema = new mongoose.Schema(
   {
+    tenantId: {
+      type: String,
+      required: true,
+      index: true,
+    },
     name: {
       type: String,
       required: true,
@@ -14,7 +19,9 @@ const userSchema = new mongoose.Schema(
       unique: true,
       trim: true,
       lowercase: true,
-      index: true,
+      validate(value) {
+        if (!validator.isEmail(value)) throw new Error('Invalid email');
+      },
     },
     password: {
       type: String,
@@ -26,7 +33,6 @@ const userSchema = new mongoose.Schema(
     role: {
       type: String,
       enum: ['ADMIN', 'HOD', 'FACULTY', 'STUDENT'],
-      default: 'STUDENT',
       required: true,
     },
     status: {
@@ -35,22 +41,10 @@ const userSchema = new mongoose.Schema(
       default: 'ACTIVE',
     },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
-// Password Hashing
-userSchema.pre('save', async function (next) {
-  if (this.isModified('password')) {
-    this.password = await bcrypt.hash(this.password, 12);
-  }
-  next();
-});
-
-userSchema.methods.isPasswordMatch = async function (password) {
-  return bcrypt.compare(password, this.password);
-};
+userSchema.index({ tenantId: 1, email: 1 }, { unique: true });
 
 const User = mongoose.model('User', userSchema);
 module.exports = User;
