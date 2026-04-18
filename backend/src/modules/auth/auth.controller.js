@@ -7,6 +7,16 @@ const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
  * Standardized request/response handling for identity endpoints
  */
 class AuthController {
+  register = catchAsync(async (req, res) => {
+    const user = await authService.register(req.body);
+    sendResponse(res, {
+      statusCode: httpStatus.CREATED,
+      success: true,
+      message: 'User registered successfully',
+      data: { user },
+    });
+  });
+
   login = catchAsync(async (req, res) => {
     const { email, password } = req.body;
     const user = await authService.login(email, password);

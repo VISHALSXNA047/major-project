@@ -12,6 +12,18 @@ const { ApiError } = require('../../common/utils/apiProxy');
  */
 class AuthService {
   /**
+   * Register logic
+   */
+  async register(userData) {
+    if (await authRepository.findUserByEmail(userData.email)) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Email already taken');
+    }
+    // Hash password before saving
+    const hashedPassword = await bcrypt.hash(userData.password, config.bcrypt.saltRounds);
+    return authRepository.createUser({ ...userData, password: hashedPassword });
+  }
+
+  /**
    * Login logic
    */
   async login(email, password) {
