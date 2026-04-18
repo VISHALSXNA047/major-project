@@ -18,7 +18,7 @@ class AttendanceController {
     });
   });
 
-  getStudentReport = catchAsync(async (req, res) => {
+  getReport = catchAsync(async (req, res) => {
     // If student is checking, use their ID. If Faculty/Admin, use ID from params.
     const studentId = req.user.role === 'STUDENT' ? req.user.id : req.params.studentId;
     
