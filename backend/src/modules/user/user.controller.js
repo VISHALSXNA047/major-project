@@ -1,47 +1,55 @@
 const httpStatus = require('http-status');
 const userService = require('./user.service');
-const userRepository = require('./user.repository');
+const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
 
-const getMyProfile = async (req, res) => {
-  const userId = req.user.id;
-  let profile;
-  
-  if (req.user.role === 'STUDENT') {
-    profile = await userRepository.findStudentProfileByUserId(userId);
-  } else if (req.user.role === 'FACULTY' || req.user.role === 'HOD') {
-    profile = await userRepository.findFacultyProfileByUserId(userId);
-  }
+/**
+ * User Controller
+ * Managing identity feeds and profile lifecycle actions
+ */
+class UserController {
+  getMe = catchAsync(async (req, res) => {
+    const data = await userService.getProfile(req.user.id, req.user.role);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Profile retrieved',
+      data,
+    });
+  });
 
-  res.send({ user: req.user, profile });
-};
-
-const updateMyProfile = async (req, res) => {
-  try {
+  updateMyProfile = catchAsync(async (req, res) => {
+    // Note: Business rule only allows Students to have the edit-limit constraint
     if (req.user.role !== 'STUDENT') {
-      return res.status(httpStatus.FORBIDDEN).send({ message: 'Direct updates currently only for students' });
+      return sendResponse(res, {
+        statusCode: httpStatus.FORBIDDEN,
+        success: false,
+        message: 'Direct updates currently restricted for your role',
+      });
     }
-    
-    const result = await userService.requestStudentProfileUpdate(req.user.id, req.body);
-    res.send(result);
-  } catch (error) {
-    res.status(httpStatus.BAD_REQUEST).send({ message: error.message });
-  }
-};
 
-const handleHODApproval = async (req, res) => {
-  try {
+    const result = await userService.requestStudentProfileUpdate(req.user.id, req.body);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: result.message || 'Profile update processed',
+      data: result.data,
+    });
+  });
+
+  approveStudentProfile = catchAsync(async (req, res) => {
     const { studentId } = req.params;
     const { approved } = req.body;
     
-    const updatedProfile = await userService.processProfileApproval(studentId, approved);
-    res.send({ message: approved ? 'Update applied' : 'Update rejected', data: updatedProfile });
-  } catch (error) {
-    res.status(httpStatus.BAD_REQUEST).send({ message: error.message });
-  }
-};
+    const updatedProfile = await userService.handleProfileApproval(studentId, approved);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: approved ? 'Profile update approved and applied' : 'Profile update rejected',
+      data: updatedProfile,
+    });
+  });
+}
 
-module.exports = {
-  getMyProfile,
-  updateMyProfile,
-  handleHODApproval,
-};
+module.exports = new UserController();

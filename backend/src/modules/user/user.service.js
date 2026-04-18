@@ -1,66 +1,81 @@
 const httpStatus = require('http-status');
 const userRepository = require('./user.repository');
+const { ApiError } = require('../../common/utils/apiProxy');
 
 /**
- * Update Student Profile Logic
- * - Up to 3 edits: Auto-apply
- * - After 3 edits: Mark as pending for HOD approval
+ * User Service
+ * Business logic for identity updates and role-specific constraints
  */
-const requestStudentProfileUpdate = async (userId, updateBody) => {
-  const profile = await userRepository.findStudentProfileByUserId(userId);
-  if (!profile) {
-    throw new Error('Student profile not found');
+class UserService {
+  /**
+   * Update Student Profile with 3-edit logic
+   */
+  async requestStudentProfileUpdate(userId, updateBody) {
+    const profile = await userRepository.findStudentProfile(userId);
+    if (!profile) {
+      throw new ApiError(httpStatus.NOT_FOUND, 'Student profile not found');
+    }
+
+    // Logic: Auto-allow up to 3 edits
+    if (profile.editCount < 3) {
+      const updatedProfile = await userRepository.updateStudentProfile(userId, {
+        ...updateBody,
+        editCount: profile.editCount + 1,
+      });
+      return { status: 'APPLIED', data: updatedProfile };
+    }
+
+    // Logic: Limit reached -> Enter Approval Workflow
+    const pendingProfile = await userRepository.updateStudentProfile(userId, {
+      pendingData: updateBody,
+      approvalRequired: true,
+    });
+    
+    return { 
+      status: 'PENDING_APPROVAL', 
+      message: 'Profile edit limit reached. Request sent to HOD for approval.',
+      data: pendingProfile 
+    };
   }
 
-  if (profile.editCount < 3) {
-    // Auto-approve and increment count
-    const updatedProfile = await userRepository.updateStudentProfile(userId, {
-      ...updateBody,
+  /**
+   * HOD Approval Logic
+   */
+  async handleProfileApproval(studentUserId, isApproved) {
+    const profile = await userRepository.findStudentProfile(studentUserId);
+    if (!profile || !profile.approvalRequired) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'No pending approval found for this student');
+    }
+
+    if (!isApproved) {
+      // Clear pending data on rejection
+      return userRepository.updateStudentProfile(studentUserId, {
+        approvalRequired: false,
+        pendingData: {},
+      });
+    }
+
+    // Apply pending data on approval
+    return userRepository.updateStudentProfile(studentUserId, {
+      ...profile.pendingData,
+      approvalRequired: false,
+      pendingData: {},
       editCount: profile.editCount + 1,
     });
-    return { status: 'applied', data: updatedProfile };
   }
 
-  // Edit count limit reached -> Move to approval workflow
-  const pendingProfile = await userRepository.updateStudentProfile(userId, {
-    pendingUpdate: updateBody,
-    isUpdatePending: true,
-  });
-  
-  return { 
-    status: 'pending', 
-    message: 'Profile edit limit reached. Update request sent to HOD for approval.',
-    data: pendingProfile 
-  };
-};
-
-/**
- * HOD Approval Logic
- */
-const processProfileApproval = async (studentUserId, approved) => {
-  const profile = await userRepository.findStudentProfileByUserId(studentUserId);
-  if (!profile || !profile.isUpdatePending) {
-    throw new Error('No pending update found for this student');
+  async getProfile(userId, role) {
+    const user = await userRepository.findById(userId);
+    let profile = null;
+    
+    if (role === 'STUDENT') {
+      profile = await userRepository.findStudentProfile(userId);
+    } else if (role === 'FACULTY' || role === 'HOD') {
+      profile = await userRepository.findFacultyProfile(userId);
+    }
+    
+    return { user, profile };
   }
+}
 
-  if (!approved) {
-    // Rejected: Just clear the pending flag
-    return userRepository.updateStudentProfile(studentUserId, {
-      isUpdatePending: false,
-      pendingUpdate: null,
-    });
-  }
-
-  // Approved: Apply pending changes and clear flags
-  return userRepository.updateStudentProfile(studentUserId, {
-    ...profile.pendingUpdate,
-    isUpdatePending: false,
-    pendingUpdate: null,
-    editCount: profile.editCount + 1, // Only increment if approved? Usually yes.
-  });
-};
-
-module.exports = {
-  requestStudentProfileUpdate,
-  processProfileApproval,
-};
+module.exports = new UserService();

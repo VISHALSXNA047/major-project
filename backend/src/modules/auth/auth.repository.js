@@ -1,35 +1,30 @@
 const User = require('../user/user.model');
 const RefreshToken = require('./token.model');
 
-const findUserByEmail = async (email) => {
-  return User.findOne({ email });
-};
+/**
+ * Auth Repository
+ * Encapsulates all DB interactions for authentication
+ */
+class AuthRepository {
+  async findUserByEmail(email) {
+    return User.findOne({ email });
+  }
 
-const findUserById = async (id) => {
-  return User.findById(id);
-};
+  async findUserById(id) {
+    return User.findById(id);
+  }
 
-const createUser = async (userBody) => {
-  return User.create(userBody);
-};
+  async saveRefreshToken(tokenData) {
+    return RefreshToken.create(tokenData);
+  }
 
-const saveRefreshToken = async (tokenData) => {
-  return RefreshToken.create(tokenData);
-};
+  async getRefreshToken(token) {
+    return RefreshToken.findOne({ token, isBlacklisted: false });
+  }
 
-const findRefreshToken = async (token) => {
-  return RefreshToken.findOne({ token, isBlacklisted: false });
-};
+  async updateRefreshToken(id, update) {
+    return RefreshToken.findByIdAndUpdate(id, update, { new: true });
+  }
+}
 
-const revokeRefreshToken = async (tokenId) => {
-  return RefreshToken.findByIdAndUpdate(tokenId, { isBlacklisted: true });
-};
-
-module.exports = {
-  findUserByEmail,
-  findUserById,
-  createUser,
-  saveRefreshToken,
-  findRefreshToken,
-  revokeRefreshToken,
-};
+module.exports = new AuthRepository();

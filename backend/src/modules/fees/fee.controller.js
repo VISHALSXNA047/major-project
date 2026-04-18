@@ -1,35 +1,37 @@
 const httpStatus = require('http-status');
 const feeService = require('./fee.service');
+const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
 
-const getMySummary = async (req, res) => {
-  try {
-    const summary = await feeService.getStudentFinancialSummary(req.user.id);
-    res.send(summary);
-  } catch (error) {
-    res.status(httpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
-  }
-};
+/**
+ * Fees Controller
+ * Standardized endpoints for payment ingestion and financial reporting
+ */
+class FeesController {
+  payFees = catchAsync(async (req, res) => {
+    // Only students can pay for themselves, unless admin/accountant logic is added
+    const studentId = req.user.role === 'STUDENT' ? req.user.id : req.body.studentId;
+    
+    const result = await feeService.processPayment(studentId, req.user.tenantId, req.body);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Payment processed and account updated',
+      data: result,
+    });
+  });
 
-const getStudentSummaryAdmin = async (req, res) => {
-  try {
-    const summary = await feeService.getStudentFinancialSummary(req.params.studentId);
-    res.send(summary);
-  } catch (error) {
-    res.status(httpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
-  }
-};
+  getFinancialSummary = catchAsync(async (req, res) => {
+    const studentId = req.user.role === 'STUDENT' ? req.user.id : req.params.studentId;
+    const data = await feeService.getSummary(studentId, req.user.tenantId);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Financial summary retrieved',
+      data,
+    });
+  });
+}
 
-const addTransaction = async (req, res) => {
-  try {
-    const transaction = await feeService.recordTransaction(req.user.id, req.body);
-    res.status(httpStatus.CREATED).send(transaction);
-  } catch (error) {
-    res.status(httpStatus.BAD_REQUEST).send({ message: error.message });
-  }
-};
-
-module.exports = {
-  getMySummary,
-  getStudentSummaryAdmin,
-  addTransaction,
-};
+module.exports = new FeesController();

@@ -1,38 +1,46 @@
 const httpStatus = require('http-status');
 const assignmentService = require('./assignment.service');
-const Assignment = require('./assignment.model');
+const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
 
-const createAssignment = async (req, res) => {
-  try {
-    const assignment = await assignmentService.createAssignment(req.user.id, req.body);
-    res.status(httpStatus.CREATED).send(assignment);
-  } catch (error) {
-    res.status(httpStatus.BAD_REQUEST).send({ message: error.message });
-  }
-};
+/**
+ * Assignment Controller
+ * Entry points for faculty task distribution and student response ingestion
+ */
+class AssignmentController {
+  createAssignment = catchAsync(async (req, res) => {
+    const result = await assignmentService.createAssignment(req.user.id, req.user.tenantId, req.body);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.CREATED,
+      success: true,
+      message: 'Assignment created and distributed',
+      data: result,
+    });
+  });
 
-const submitAssignment = async (req, res) => {
-  try {
-    const submission = await assignmentService.submitAssignment(req.user.id, req.params.assignmentId, req.body);
-    res.status(httpStatus.CREATED).send(submission);
-  } catch (error) {
-    res.status(httpStatus.BAD_REQUEST).send({ message: error.message });
-  }
-};
+  submitAssignment = catchAsync(async (req, res) => {
+    const { assignmentId } = req.params;
+    const result = await assignmentService.submitWork(req.user.id, req.user.tenantId, assignmentId, req.body);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.CREATED,
+      success: true,
+      message: result.isLate ? 'Submission received (LATE)' : 'Submission received ON TIME',
+      data: result,
+    });
+  });
 
-const listAssignments = async (req, res) => {
-  try {
-    const { subject } = req.query;
-    const filter = subject ? { subject } : {};
-    const assignments = await Assignment.find(filter).sort({ deadline: 1 });
-    res.send(assignments);
-  } catch (error) {
-    res.status(httpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
-  }
-};
+  listBySubject = catchAsync(async (req, res) => {
+    const { subjectId } = req.query;
+    const assignments = await assignmentService.getTasks(subjectId, req.user.tenantId);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Assignments retrieved',
+      data: assignments,
+    });
+  });
+}
 
-module.exports = {
-  createAssignment,
-  submitAssignment,
-  listAssignments,
-};
+module.exports = new AssignmentController();

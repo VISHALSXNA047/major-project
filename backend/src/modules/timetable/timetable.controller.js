@@ -1,26 +1,34 @@
 const httpStatus = require('http-status');
 const timetableService = require('./timetable.service');
+const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
 
-const createSchedule = async (req, res) => {
-  try {
-    const schedule = await timetableService.createSchedule(req.body);
-    res.status(httpStatus.CREATED).send(schedule);
-  } catch (error) {
-    res.status(httpStatus.CONFLICT).send({ message: error.message });
-  }
-};
+/**
+ * Timetable Controller
+ * Entry points for institutional scheduling and schedule retrieval
+ */
+class TimetableController {
+  createSchedule = catchAsync(async (req, res) => {
+    const result = await timetableService.createSchedule(req.user.id, req.user.tenantId, req.body);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.CREATED,
+      success: true,
+      message: 'Schedule entry created successfully',
+      data: result,
+    });
+  });
 
-const getBatchTimetable = async (req, res) => {
-  try {
-    const { batch } = req.params;
-    const timetable = await Timetable.find({ batch }).sort({ dayOfWeek: 1, startTime: 1 });
-    res.send(timetable);
-  } catch (error) {
-    res.status(httpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
-  }
-};
+  getTimetableByDept = catchAsync(async (req, res) => {
+    const { departmentId } = req.params;
+    const data = await timetableService.getDepartmentTimetable(departmentId, req.user.tenantId);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Departmental timetable retrieved',
+      data,
+    });
+  });
+}
 
-module.exports = {
-  createSchedule,
-  getBatchTimetable,
-};
+module.exports = new TimetableController();

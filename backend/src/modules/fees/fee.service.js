@@ -1,59 +1,48 @@
-const FeeTransaction = require('./fee.model');
-const mongoose = require('mongoose');
+const httpStatus = require('http-status');
+const feeRepository = require('./fee.repository');
+const { ApiError } = require('../../common/utils/apiProxy');
 
 /**
- * Calculate Student Financial Summary & Status
+ * Fees Service
+ * Logic for processing payments and maintaining real-time financial standing
  */
-const getStudentFinancialSummary = async (studentId) => {
-  const summary = await FeeTransaction.aggregate([
-    { $match: { student: new mongoose.Types.ObjectId(studentId) } },
-    {
-      $group: {
-        _id: '$student',
-        totalDue: {
-          $sum: { $cond: [{ $in: ['$type', ['FEES_DUE', 'FINE']] }, '$amount', 0] },
-        },
-        totalPaid: {
-          $sum: { $cond: [{ $eq: ['$type', 'PAYMENT'] }, '$amount', 0] },
-        },
-        totalRefunded: {
-          $sum: { $cond: [{ $eq: ['$type', 'REFUND'] }, '$amount', 0] },
-        },
-      },
-    },
-  ]);
+class FeesService {
+  /**
+   * Process a payment transaction
+   * Automatically updates the overall fee status
+   */
+  async processPayment(studentId, tenantId, paymentData) {
+    const { amount, method } = paymentData;
+    
+    const feeAccount = await feeRepository.findFeeByStudent(studentId, tenantId);
+    if (!feeAccount) {
+      throw new ApiError(httpStatus.NOT_FOUND, 'Fee account record for this student not found');
+    }
 
-  if (summary.length === 0) {
-    return { totalDue: 0, totalPaid: 0, balance: 0, status: 'PAID' };
+    // 1. Record Transaction
+    await feeRepository.createTransaction({
+      tenantId,
+      student: studentId,
+      amount,
+      method,
+    });
+
+    // 2. Update Fee Account
+    const newPaidAmount = feeAccount.paidAmount + amount;
+    let status = 'PARTIAL';
+    if (newPaidAmount >= feeAccount.totalAmount) status = 'PAID';
+
+    return feeRepository.updateFee(feeAccount.id, {
+      paidAmount: newPaidAmount,
+      status,
+    });
   }
 
-  const { totalDue, totalPaid, totalRefunded } = summary[0];
-  const netDue = totalDue - totalRefunded;
-  const balance = netDue - totalPaid;
+  async getSummary(studentId, tenantId) {
+    const fee = await feeRepository.findFeeByStudent(studentId, tenantId);
+    const transactions = await feeRepository.listRecentTransactions(studentId, tenantId);
+    return { fee, transactions };
+  }
+}
 
-  let status = 'PENDING';
-  if (balance <= 0) status = 'PAID';
-  else if (totalPaid > 0) status = 'PARTIAL';
-
-  return {
-    totalDue: netDue,
-    totalPaid,
-    balance: balance > 0 ? balance : 0,
-    status,
-  };
-};
-
-/**
- * Record a new transaction
- */
-const recordTransaction = async (performedBy, transactionData) => {
-  return FeeTransaction.create({
-    ...transactionData,
-    performedBy,
-  });
-};
-
-module.exports = {
-  getStudentFinancialSummary,
-  recordTransaction,
-};
+module.exports = new FeesService();

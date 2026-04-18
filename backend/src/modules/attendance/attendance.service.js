@@ -1,70 +1,58 @@
 const httpStatus = require('http-status');
-const Attendance = require('./attendance.model');
-const mongoose = require('mongoose');
+const attendanceRepository = require('./attendance.repository');
+const { ApiError } = require('../../common/utils/apiProxy');
 
 /**
- * Bulk insert attendance records
+ * Attendance Service
+ * Business logic for participation tracking and reporting
  */
-const bulkMarkAttendance = async (facultyId, attendanceList) => {
-  const records = attendanceList.map((item) => ({
-    ...item,
-    faculty: facultyId,
-    date: new Date(item.date).setHours(0, 0, 0, 0), // Canonicalize date for consistency
-  }));
-  
-  // Using insertMany with ordered: false to continue if some fail due to unique constraint
-  return Attendance.insertMany(records, { ordered: false });
-};
+class AttendanceService {
+  /**
+   * Mark Attendance (Faculty only)
+   * Prevents duplicates via DB Index + Service validation
+   */
+  async markAttendance(facultyId, tenantId, attendanceData) {
+    const formattedRecords = attendanceData.map(record => ({
+      ...record,
+      tenantId,
+      facultyId, // Recording who marked it
+    }));
 
-/**
- * Calculate Student Attendance Percentage (Overall & Subject-wise)
- */
-const getStudentAttendanceStats = async (studentId) => {
-  const stats = await Attendance.aggregate([
-    { $match: { student: new mongoose.Types.ObjectId(studentId) } },
-    {
-      $group: {
-        _id: '$subject',
-        totalClasses: { $sum: 1 },
-        presentCount: {
-          $sum: { $cond: [{ $in: ['$status', ['PRESENT', 'LATE']] }, 1, 0] },
-        },
-      },
-    },
-    {
-      $project: {
-        subject: '$_id',
-        totalClasses: 1,
-        presentCount: 1,
-        percentage: {
-          $multiply: [{ $divide: ['$presentCount', '$totalClasses'] }, 100],
-        },
-      },
-    },
-    { $sort: { subject: 1 } },
-  ]);
+    try {
+      return await attendanceRepository.bulkSave(formattedRecords);
+    } catch (error) {
+      // Handle the case where the whole batch might fail due to duplicates if ordered were true
+      // Since ordered is false, we just report the result
+      throw new ApiError(httpStatus.PARTIAL_CONTENT, 'Some attendance records already exists for this date/subject/student combination.');
+    }
+  }
 
-  // Calculate Overall
-  const overall = stats.reduce(
-    (acc, curr) => {
-      acc.totalClasses += curr.totalClasses;
-      acc.presentCount += curr.presentCount;
+  /**
+   * Get Student Attendance Report
+   */
+  async getStudentReport(studentId, tenantId) {
+    const stats = await attendanceRepository.getAggregateStats(studentId, tenantId);
+    
+    const subjectWise = stats.map(s => ({
+      subjectId: s._id,
+      percentage: (s.presentCount / s.totalClasses) * 100,
+      present: s.presentCount,
+      total: s.totalClasses
+    }));
+
+    const overall = subjectWise.reduce((acc, curr) => {
+      acc.present += curr.present;
+      acc.total += curr.total;
       return acc;
-    },
-    { totalClasses: 0, presentCount: 0 }
-  );
+    }, { present: 0, total: 0 });
 
-  const overallPercentage = overall.totalClasses > 0 
-    ? (overall.presentCount / overall.totalClasses) * 100 
-    : 0;
+    const overallPercentage = overall.total > 0 ? (overall.present / overall.total) * 100 : 0;
 
-  return {
-    overallPercentage: parseFloat(overallPercentage.toFixed(2)),
-    subjectWise: stats,
-  };
-};
+    return {
+      overallPercentage: parseFloat(overallPercentage.toFixed(2)),
+      subjectWise
+    };
+  }
+}
 
-module.exports = {
-  bulkMarkAttendance,
-  getStudentAttendanceStats,
-};
+module.exports = new AttendanceService();

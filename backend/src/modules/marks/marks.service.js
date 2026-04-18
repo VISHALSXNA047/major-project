@@ -1,57 +1,62 @@
 const httpStatus = require('http-status');
-const Marks = require('./marks.model');
-const AuditLog = require('../../common/logger/audit.model');
+const marksRepository = require('./marks.repository');
+const { ApiError } = require('../../common/utils/apiProxy');
 
 /**
- * Save Marks (Immutability enforced)
+ * Marks Service
+ * Enforcing academic immutability and providing audited administrative overrides
  */
-const saveMarks = async (facultyId, marksData) => {
-  const marks = await Marks.create({
-    ...marksData,
-    markedBy: facultyId,
-    isLocked: true, // Lock immediately upon save
-  });
+class MarksService {
+  /**
+   * Save initial marks (Locks immediately)
+   */
+  async addMarks(facultyId, tenantId, marksData) {
+    const marks = await marksRepository.save({
+      ...marksData,
+      tenantId,
+      markedBy: facultyId,
+      isLocked: true, // Core Business Rule: Immutable after save
+    });
 
-  await AuditLog.create({
-    action: 'CREATE',
-    recordId: marks.id,
-    newData: marks.toObject(),
-    performedBy: facultyId,
-    reason: 'Initial marks entry',
-  });
-
-  return marks;
-};
-
-/**
- * Admin Override (Audit trail mandatory)
- */
-const overrideMarks = async (adminId, marksId, updateData) => {
-  const marks = await Marks.findById(marksId);
-  if (!marks) {
-    throw new Error('Marks record not found');
+    return marks;
   }
 
-  const oldData = marks.toObject();
-  
-  // Apply update
-  marks.marksObtained = updateData.marksObtained;
-  await marks.save();
+  /**
+   * Admin Override Logic
+   * Allows corrections on locked records with mandatory audit trail
+   */
+  async adminOverride(adminId, tenantId, marksId, updateData) {
+    const marks = await marksRepository.findById(marksId);
+    if (!marks) {
+      throw new ApiError(httpStatus.NOT_FOUND, 'Marks record not found');
+    }
 
-  // Record in Audit Log
-  await AuditLog.create({
-    action: 'OVERRIDE',
-    recordId: marks.id,
-    oldData,
-    newData: marks.toObject(),
-    performedBy: adminId,
-    reason: updateData.reason,
-  });
+    const oldData = { ...marks.toObject() };
 
-  return marks;
-};
+    // Perform Update
+    const updatedMarks = await marksRepository.update(marksId, {
+      marksObtained: updateData.marksObtained,
+      // Note: isLocked stays true as overrides are also locked records
+    });
 
-module.exports = {
-  saveMarks,
-  overrideMarks,
-};
+    // Mandatory Audit Trail
+    await marksRepository.createAuditLog({
+      module: 'MARKS',
+      action: 'ADMIN_OVERRIDE',
+      recordId: marksId,
+      oldData,
+      newData: updatedMarks.toObject(),
+      performedBy: adminId,
+      reason: updateData.reason,
+      tenantId,
+    });
+
+    return updatedMarks;
+  }
+
+  async getStudentMarks(studentId, tenantId) {
+    return marksRepository.findByStudent(studentId, tenantId);
+  }
+}
+
+module.exports = new MarksService();

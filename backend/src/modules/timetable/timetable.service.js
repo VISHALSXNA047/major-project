@@ -1,60 +1,41 @@
 const httpStatus = require('http-status');
-const Timetable = require('./timetable.model');
+const timetableRepository = require('./timetable.repository');
+const { ApiError } = require('../../common/utils/apiProxy');
 
 /**
- * Check for scheduling conflicts
+ * Timetable Service
+ * Logic for secure and conflict-free institutional scheduling
  */
-const checkConflict = async (data) => {
-  const { faculty, room, batch, dayOfWeek, startTime, endTime } = data;
+class TimetableService {
+  /**
+   * Create Schedule Entry
+   * Validates Resource availability: Faculty, Room, and Batch
+   */
+  async createSchedule(adminId, tenantId, scheduleData) {
+    const { faculty, room, batch, day, timeSlot } = scheduleData;
 
-  const conflict = await Timetable.findOne({
-    dayOfWeek,
-    $or: [
-      // 1. Teacher Conflict: Same teacher at overlapping time
-      {
-        faculty,
-        startTime: { $lt: endTime },
-        endTime: { $gt: startTime },
-      },
-      // 2. Room Conflict: Same room at overlapping time
-      {
-        room,
-        startTime: { $lt: endTime },
-        endTime: { $gt: startTime },
-      },
-      // 3. Batch Conflict: Same student batch at overlapping time
-      {
-        batch,
-        startTime: { $lt: endTime },
-        endTime: { $gt: startTime },
-      },
-    ],
-  });
-
-  return conflict;
-};
-
-/**
- * Create a new schedule entry
- */
-const createSchedule = async (scheduleData) => {
-  const conflict = await checkConflict(scheduleData);
-  
-  if (conflict) {
-    let message = 'Conflict detected';
-    if (conflict.faculty.toString() === scheduleData.faculty.toString()) {
-      message = 'Faculty is already assigned to another class at this time';
-    } else if (conflict.room === scheduleData.room) {
-      message = 'Room is already occupied by another class at this time';
-    } else if (conflict.batch === scheduleData.batch) {
-      message = 'Student batch already has a scheduled class at this time';
+    // Core Business Rule: Prevent Overlaps
+    const conflict = await timetableRepository.findConflicts(tenantId, day, timeSlot, { faculty, room, batch });
+    
+    if (conflict) {
+      let resource = 'Resource';
+      if (conflict.faculty.toString() === faculty) resource = 'Faculty member';
+      else if (conflict.room === room) resource = 'Classroom';
+      else if (conflict.batch === batch) resource = 'Student batch';
+      
+      throw new ApiError(httpStatus.CONFLICT, `${resource} is already scheduled at this time slot on ${day}`);
     }
-    throw new Error(message);
+
+    return timetableRepository.save({
+      ...scheduleData,
+      tenantId,
+      createdBy: adminId
+    });
   }
 
-  return Timetable.create(scheduleData);
-};
+  async getDepartmentTimetable(departmentId, tenantId) {
+    return timetableRepository.findByDepartment(departmentId, tenantId);
+  }
+}
 
-module.exports = {
-  createSchedule,
-};
+module.exports = new TimetableService();

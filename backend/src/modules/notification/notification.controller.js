@@ -1,29 +1,33 @@
 const httpStatus = require('http-status');
 const notificationService = require('./notification.service');
-const Notification = require('./notification.model');
+const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
 
-const getMyNotifications = async (req, res) => {
-  try {
-    const notifications = await Notification.find({ recipient: req.user.id })
-      .sort({ createdAt: -1 })
-      .limit(50);
-    res.send(notifications);
-  } catch (error) {
-    res.status(httpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
-  }
-};
+/**
+ * Notification Controller
+ * Management of user notification feeds and institutional broadcasts
+ */
+class NotificationController {
+  broadcast = catchAsync(async (req, res) => {
+    // Note: This matches the /api/v1/notification POST requirement
+    await notificationService.broadcast(req.user.tenantId, req.body);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.ACCEPTED,
+      success: true,
+      message: 'Broadcasting in progress',
+    });
+  });
 
-const broadcast = async (req, res) => {
-  try {
-    const { role, title, message } = req.body;
-    await notificationService.broadcastToRole(role, title, message);
-    res.status(httpStatus.ACCEPTED).send({ message: 'Broadcast initiated successfully' });
-  } catch (error) {
-    res.status(httpStatus.BAD_REQUEST).send({ message: error.message });
-  }
-};
+  getMyNotifications = catchAsync(async (req, res) => {
+    const notifications = await notificationService.getUserFeed(req.user.id, req.user.tenantId);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Notification feed retrieved',
+      data: notifications,
+    });
+  });
+}
 
-module.exports = {
-  getMyNotifications,
-  broadcast,
-};
+module.exports = new NotificationController();

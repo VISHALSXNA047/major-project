@@ -1,50 +1,45 @@
 const httpStatus = require('http-status');
 const authService = require('./auth.service');
-const authRepository = require('./auth.repository');
+const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
 
-const register = async (req, res) => {
-  try {
-    const user = await authRepository.createUser(req.body);
-    const tokens = await authService.generateAuthTokens(user);
-    res.status(httpStatus.CREATED).send({ user, tokens });
-  } catch (error) {
-    res.status(httpStatus.BAD_REQUEST).send({ message: error.message });
-  }
-};
-
-const login = async (req, res) => {
-  try {
+/**
+ * Auth Controller
+ * Standardized request/response handling for identity endpoints
+ */
+class AuthController {
+  login = catchAsync(async (req, res) => {
     const { email, password } = req.body;
-    const user = await authService.loginUserWithEmailAndPassword(email, password);
+    const user = await authService.login(email, password);
     const tokens = await authService.generateAuthTokens(user);
-    res.send({ user, tokens });
-  } catch (error) {
-    res.status(httpStatus.UNAUTHORIZED).send({ message: error.message });
-  }
-};
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Login successful',
+      data: { user, tokens },
+    });
+  });
 
-const refreshTokens = async (req, res) => {
-  try {
+  refreshTokens = catchAsync(async (req, res) => {
     const tokens = await authService.refreshAuth(req.body.refreshToken);
-    res.send({ ...tokens });
-  } catch (error) {
-    res.status(httpStatus.UNAUTHORIZED).send({ message: error.message });
-  }
-};
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Tokens refreshed successfully',
+      data: { tokens },
+    });
+  });
 
-const logout = async (req, res) => {
-  try {
-    const accessToken = req.headers.authorization.split(' ')[1];
-    await authService.logout(req.body.refreshToken, accessToken);
-    res.status(httpStatus.NO_CONTENT).send();
-  } catch (error) {
-    res.status(httpStatus.BAD_REQUEST).send({ message: error.message });
-  }
-};
+  logout = catchAsync(async (req, res) => {
+    await authService.logout(req.body.refreshToken);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Logged out successfully',
+    });
+  });
+}
 
-module.exports = {
-  register,
-  login,
-  refreshTokens,
-  logout,
-};
+module.exports = new AuthController();

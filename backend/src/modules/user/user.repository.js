@@ -1,26 +1,35 @@
 const User = require('./user.model');
-const StudentProfile = require('./student.model');
-const FacultyProfile = require('./faculty.model');
+const { StudentProfile, FacultyProfile } = require('./profile.model');
 
-const findStudentProfileByUserId = async (userId) => {
-  return StudentProfile.findOne({ user: userId });
-};
+/**
+ * User Repository
+ * Centralized DB access for user identities and related profiles
+ */
+class UserRepository {
+  async findById(id) {
+    return User.findById(id);
+  }
 
-const findFacultyProfileByUserId = async (userId) => {
-  return FacultyProfile.findOne({ user: userId });
-};
+  async findByEmail(email) {
+    return User.findOne({ email });
+  }
 
-const updateStudentProfile = async (userId, updateData) => {
-  return StudentProfile.findOneAndUpdate({ user: userId }, updateData, { new: true });
-};
+  async update(id, updateBody) {
+    return User.findByIdAndUpdate(id, updateBody, { new: true });
+  }
 
-const findPendingStudentUpdates = async () => {
-  return StudentProfile.find({ isUpdatePending: true }).populate('user', 'name email');
-};
+  // Profile Specific
+  async findStudentProfile(userId) {
+    return StudentProfile.findOne({ user: userId });
+  }
 
-module.exports = {
-  findStudentProfileByUserId,
-  findFacultyProfileByUserId,
-  updateStudentProfile,
-  findPendingStudentUpdates,
-};
+  async findFacultyProfile(userId) {
+    return FacultyProfile.findOne({ user: userId });
+  }
+
+  async updateStudentProfile(userId, updateData) {
+    return StudentProfile.findOneAndUpdate({ user: userId }, updateData, { new: true });
+  }
+}
+
+module.exports = new UserRepository();

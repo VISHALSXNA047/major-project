@@ -1,40 +1,36 @@
 const httpStatus = require('http-status');
 const attendanceService = require('./attendance.service');
+const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
 
-const markAttendance = async (req, res) => {
-  try {
-    const result = await attendanceService.bulkMarkAttendance(req.user.id, req.body);
-    res.status(httpStatus.CREATED).send({ 
-      success: true, 
-      count: result.length,
-      message: 'Attendance processed successfully' 
+/**
+ * Attendance Controller
+ * Entry points for faculty marking and student reporting
+ */
+class AttendanceController {
+  markAttendance = catchAsync(async (req, res) => {
+    const result = await attendanceService.markAttendance(req.user.id, req.user.tenantId, req.body);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.CREATED,
+      success: true,
+      message: 'Attendance processed successfully',
+      data: result,
     });
-  } catch (error) {
-    // Some records might fail due to unique constraint, but insertMany(ordered: false) handles others
-    res.status(httpStatus.PARTIAL_CONTENT).send({ 
-      success: false, 
-      message: error.message,
-      detail: 'Ensure no duplicate marking for the same student on this date.'
-    });
-  }
-};
+  });
 
-const getReport = async (req, res) => {
-  try {
+  getStudentReport = catchAsync(async (req, res) => {
+    // If student is checking, use their ID. If Faculty/Admin, use ID from params.
     const studentId = req.user.role === 'STUDENT' ? req.user.id : req.params.studentId;
     
-    if (!studentId) {
-      return res.status(httpStatus.BAD_REQUEST).send({ message: 'Student ID is required' });
-    }
+    const data = await attendanceService.getStudentReport(studentId, req.user.tenantId);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Attendance report generated',
+      data,
+    });
+  });
+}
 
-    const stats = await attendanceService.getStudentAttendanceStats(studentId);
-    res.send(stats);
-  } catch (error) {
-    res.status(httpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
-  }
-};
-
-module.exports = {
-  markAttendance,
-  getReport,
-};
+module.exports = new AttendanceController();

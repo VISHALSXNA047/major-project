@@ -1,61 +1,40 @@
-const notificationQueue = require('../../jobs/notification.queue');
-const Notification = require('./notification.model');
+const notificationRepository = require('./notification.repository');
 const User = require('../user/user.model');
 
 /**
- * Send Individual Notification
+ * Notification Service
+ * Business logic for institutional alerts and role-based broadcasts
  */
-const sendNotification = async (userId, title, message, type = 'SYSTEM') => {
-  const user = await User.findById(userId);
-  if (!user) return;
+class NotificationService {
+  /**
+   * Broadcast to a specific role
+   * Optimized for multi-tenant segment reach
+   */
+  async broadcast(tenantId, broadcastData) {
+    const { role, title, message } = broadcastData;
+    
+    // 1. Identify Target Recipients
+    const filter = { tenantId, status: 'ACTIVE' };
+    if (role !== 'ALL') filter.role = role;
+    
+    const users = await User.find(filter).select('_id');
 
-  // 1. Persist in DB
-  await Notification.create({ recipient: userId, title, message, type });
-
-  // 2. Queue for Delivery
-  await notificationQueue.add('send-notification', {
-    recipientEmail: user.email,
-    title,
-    message,
-    type,
-  }, {
-    attempts: 3,
-    backoff: { type: 'exponential', delay: 1000 },
-  });
-};
-
-/**
- * Role-Based Broadcast
- */
-const broadcastToRole = async (role, title, message) => {
-  const users = await User.find(role === 'ALL' ? {} : { role });
-  
-  // To avoid memory spills for large datasets (e.g. 100K users), 
-  // we would normally use a cursor or a specialized broadcast job.
-  // For this enterprise pattern, we batch it.
-  
-  const notifications = users.map(user => ({
-    recipient: user._id,
-    title,
-    message,
-    roleRecipient: role
-  }));
-
-  // 1. Bulk Persist
-  await Notification.insertMany(notifications);
-
-  // 2. Enqueue delivery jobs in batches
-  for (const user of users) {
-    await notificationQueue.add('broadcast-item', {
-      recipientEmail: user.email,
+    // 2. Prepare Batch Records
+    const notifications = users.map(user => ({
+      tenantId,
+      recipient: user._id,
+      roleRecipient: role,
       title,
       message,
-      type: 'EMAIL'
-    });
-  }
-};
+    }));
 
-module.exports = {
-  sendNotification,
-  broadcastToRole,
-};
+    // 3. Persist (In a large-scale system, this would be queued via BullMQ)
+    return notificationRepository.saveBatch(notifications);
+  }
+
+  async getUserFeed(userId, tenantId) {
+    return notificationRepository.findByUser(userId, tenantId);
+  }
+}
+
+module.exports = new NotificationService();

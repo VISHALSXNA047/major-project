@@ -1,45 +1,48 @@
-const Assignment = require('./assignment.model');
-const Submission = require('./submission.model');
+const httpStatus = require('http-status');
+const assignmentRepository = require('./assignment.repository');
+const { ApiError } = require('../../common/utils/apiProxy');
 
 /**
- * Create a new assignment
+ * Assignment Service
+ * Business logic for task management and student submission auditing
  */
-const createAssignment = async (facultyId, assignmentBody) => {
-  return Assignment.create({
-    ...assignmentBody,
-    faculty: facultyId,
-  });
-};
-
-/**
- * Submit assignment with automatic late flagging
- */
-const submitAssignment = async (studentId, assignmentId, submissionBody) => {
-  const assignment = await Assignment.findById(assignmentId);
-  if (!assignment) {
-    throw new Error('Assignment not found');
+class AssignmentService {
+  /**
+   * Create Academic Task
+   */
+  async createAssignment(facultyId, tenantId, taskData) {
+    return assignmentRepository.saveAssignment({
+      ...taskData,
+      tenantId,
+      faculty: facultyId,
+    });
   }
 
-  // Determine if late
-  const isLate = new Date() > new Date(assignment.deadline);
+  /**
+   * Submit Student Work
+   * Automatically enforces deadline compliance
+   */
+  async submitWork(studentId, tenantId, assignmentId, submissionData) {
+    const assignment = await assignmentRepository.findAssignmentById(assignmentId);
+    if (!assignment) {
+      throw new ApiError(httpStatus.NOT_FOUND, 'Assignment not found');
+    }
 
-  return Submission.create({
-    ...submissionBody,
-    assignment: assignmentId,
-    student: studentId,
-    isLate,
-  });
-};
+    // Business Logic: Automated Late Flagging
+    const isLate = new Date() > new Date(assignment.deadline);
 
-/**
- * Get submissions for an assignment (Faculty only)
- */
-const getSubmissions = async (assignmentId) => {
-  return Submission.find({ assignment: assignmentId }).populate('student', 'name email');
-};
+    return assignmentRepository.saveSubmission({
+      ...submissionData,
+      assignment: assignmentId,
+      student: studentId,
+      tenantId,
+      isLate,
+    });
+  }
 
-module.exports = {
-  createAssignment,
-  submitAssignment,
-  getSubmissions,
-};
+  async getTasks(subjectId, tenantId) {
+    return assignmentRepository.listAssignmentsBySubject(subjectId, tenantId);
+  }
+}
+
+module.exports = new AssignmentService();
