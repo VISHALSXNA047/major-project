@@ -8,6 +8,7 @@ const logger = require('./common/logger');
 
 const authRoutes = require('./modules/auth/auth.routes');
 const userRoutes = require('./modules/user/user.routes');
+const attendanceRoutes = require('./modules/attendance/attendance.routes');
 
 const app = express();
 
