@@ -6,6 +6,8 @@ const httpStatus = require('http-status');
 const config = require('./config');
 const logger = require('./common/logger');
 
+const authRoutes = require('./modules/auth/auth.routes');
+
 const app = express();
 
 // Security Middleware
@@ -23,6 +25,9 @@ app.use(express.urlencoded({ extended: true }));
 // CORS
 app.use(cors());
 app.options('*', cors());
+
+// API Routes
+app.use('/api/v1/auth', authRoutes);
 
 // Base Route
 app.get('/', (req, res) => {
