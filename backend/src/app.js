@@ -2,9 +2,11 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const morgan = require('morgan');
+const compression = require('compression');
+const rateLimit = require('express-rate-limit');
 const httpStatus = require('http-status');
 const config = require('./config');
-const logger = require('./common/logger');
+const { errorConverter, errorHandler } = require('./common/middleware/error');
 
 const authRoutes = require('./modules/auth/auth.routes');
 const userRoutes = require('./modules/user/user.routes');
@@ -19,6 +21,18 @@ const app = express();
 
 // Security Middleware
 app.use(helmet());
+
+// Rate Limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
+});
+if (config.env === 'production') {
+  app.use('/api', limiter);
+}
+
+// Compression
+app.use(compression());
 
 // Logging Middleware
 if (config.env !== 'test') {
@@ -43,17 +57,8 @@ app.use('/api/v1/fees', feeRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/assignments', assignmentRoutes);
 
-// Base Route
-app.get('/', (req, res) => {
-  res.status(httpStatus.OK).send('College ERP SaaS API Foundation Ready');
-});
-
-// 404 handler
-app.use((req, res, next) => {
-  res.status(httpStatus.NOT_FOUND).send({
-    success: false,
-    message: 'Resource not found',
-  });
-});
+// Error Handling
+app.use(errorConverter);
+app.use(errorHandler);
 
 module.exports = app;
