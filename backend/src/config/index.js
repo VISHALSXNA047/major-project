@@ -1,5 +1,4 @@
 require('dotenv').config();
-const Joi = require('joi');
 
 // Note: Using Joi for strict schema validation of environment variables if needed
 const config = {
