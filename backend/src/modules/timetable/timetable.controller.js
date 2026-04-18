@@ -18,14 +18,14 @@ class TimetableController {
     });
   });
 
-  getTimetableByDept = catchAsync(async (req, res) => {
-    const { departmentId } = req.params;
-    const data = await timetableService.getDepartmentTimetable(departmentId, req.user.tenantId);
+  getBatchTimetable = catchAsync(async (req, res) => {
+    const { batch } = req.params;
+    const data = await timetableService.getDepartmentTimetable(batch, req.user.tenantId);
     
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: 'Departmental timetable retrieved',
+      message: 'Batch timetable retrieved',
       data,
     });
   });

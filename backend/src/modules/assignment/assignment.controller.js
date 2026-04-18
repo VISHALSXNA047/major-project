@@ -30,7 +30,7 @@ class AssignmentController {
     });
   });
 
-  listBySubject = catchAsync(async (req, res) => {
+  listAssignments = catchAsync(async (req, res) => {
     const { subjectId } = req.query;
     const assignments = await assignmentService.getTasks(subjectId, req.user.tenantId);
     

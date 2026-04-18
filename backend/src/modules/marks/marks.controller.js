@@ -18,7 +18,7 @@ class MarksController {
     });
   });
 
-  adminOverride = catchAsync(async (req, res) => {
+  overrideMarks = catchAsync(async (req, res) => {
     const { marksId } = req.params;
     const { marksObtained, reason } = req.body;
     

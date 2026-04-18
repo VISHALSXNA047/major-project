@@ -7,29 +7,34 @@ const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
  * Standardized endpoints for payment ingestion and financial reporting
  */
 class FeesController {
-  payFees = catchAsync(async (req, res) => {
-    // Only students can pay for themselves, unless admin/accountant logic is added
-    const studentId = req.user.role === 'STUDENT' ? req.user.id : req.body.studentId;
-    
-    const result = await feeService.processPayment(studentId, req.user.tenantId, req.body);
-    
-    sendResponse(res, {
-      statusCode: httpStatus.OK,
-      success: true,
-      message: 'Payment processed and account updated',
-      data: result,
-    });
-  });
-
-  getFinancialSummary = catchAsync(async (req, res) => {
-    const studentId = req.user.role === 'STUDENT' ? req.user.id : req.params.studentId;
-    const data = await feeService.getSummary(studentId, req.user.tenantId);
-    
+  getMySummary = catchAsync(async (req, res) => {
+    const data = await feeService.getSummary(req.user.id, req.user.tenantId);
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
       message: 'Financial summary retrieved',
       data,
+    });
+  });
+
+  getStudentSummaryAdmin = catchAsync(async (req, res) => {
+    const { studentId } = req.params;
+    const data = await feeService.getSummary(studentId, req.user.tenantId);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Student financial summary retrieved',
+      data,
+    });
+  });
+
+  addTransaction = catchAsync(async (req, res) => {
+    const result = await feeService.processPayment(req.body.studentId, req.user.tenantId, req.body);
+    sendResponse(res, {
+      statusCode: httpStatus.CREATED,
+      success: true,
+      message: 'Transaction recorded successfully',
+      data: result,
     });
   });
 }
