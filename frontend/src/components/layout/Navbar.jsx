@@ -6,12 +6,14 @@ import {
 import { Bell, Moon, Sun, User as UserIcon, LogOut } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../store/slices/authSlice';
+import NotificationFeed from '../ui/NotificationFeed';
 
 const Navbar = ({ toggleTheme, mode }) => {
   const theme = useTheme();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
   const [anchorEl, setAnchorEl] = useState(null);
+  const [noteAnchor, setNoteAnchor] = useState(null);
 
   const handleMenu = (event) => setAnchorEl(event.currentTarget);
   const handleClose = () => setAnchorEl(null);
@@ -43,11 +45,27 @@ const Navbar = ({ toggleTheme, mode }) => {
             {mode === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
           </IconButton>
           
-          <IconButton color="inherit">
+          <IconButton color="inherit" onClick={(e) => setNoteAnchor(e.currentTarget)}>
             <Badge badgeContent={4} color="error">
               <Bell size={20} />
             </Badge>
           </IconButton>
+
+          <Menu
+            anchorEl={noteAnchor}
+            open={Boolean(noteAnchor)}
+            onClose={() => setNoteAnchor(null)}
+            PaperProps={{
+              sx: {
+                mt: 1.5,
+                boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+                borderRadius: 4,
+                overflow: 'hidden'
+              }
+            }}
+          >
+            <NotificationFeed />
+          </Menu>
 
           <Box sx={{ ml: 2, display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={handleMenu}>
             <Avatar 

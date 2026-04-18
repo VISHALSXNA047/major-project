@@ -7,6 +7,10 @@ import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import StudentPanel from './pages/StudentPanel';
 import FacultyPanel from './pages/FacultyPanel';
+import FeesPanel from './pages/FeesPanel';
+import TimetablePanel from './pages/TimetablePanel';
+import AssignmentPanel from './pages/AssignmentPanel';
+import AdminPanel from './pages/AdminPanel';
 import { SnackbarProvider } from 'notistack';
 
 /**
@@ -81,6 +85,42 @@ function App() {
               element={
                 <ProtectedRoute>
                   <StudentPanel />
+                </ProtectedRoute>
+              } 
+            />
+
+            <Route 
+              path="/fees" 
+              element={
+                <ProtectedRoute>
+                  <FeesPanel />
+                </ProtectedRoute>
+              } 
+            />
+
+            <Route 
+              path="/timetable" 
+              element={
+                <ProtectedRoute>
+                  <TimetablePanel />
+                </ProtectedRoute>
+              } 
+            />
+
+            <Route 
+              path="/assignments" 
+              element={
+                <ProtectedRoute>
+                  <AssignmentPanel />
+                </ProtectedRoute>
+              } 
+            />
+
+            <Route 
+              path="/users" 
+              element={
+                <ProtectedRoute>
+                  <AdminPanel />
                 </ProtectedRoute>
               } 
             />
