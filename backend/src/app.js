@@ -12,6 +12,7 @@ const attendanceRoutes = require('./modules/attendance/attendance.routes');
 const marksRoutes = require('./modules/marks/marks.routes');
 const timetableRoutes = require('./modules/timetable/timetable.routes');
 const feeRoutes = require('./modules/fees/fee.routes');
+const notificationRoutes = require('./modules/notification/notification.routes');
 
 const app = express();
 
@@ -38,6 +39,7 @@ app.use('/api/v1/attendance', attendanceRoutes);
 app.use('/api/v1/marks', marksRoutes);
 app.use('/api/v1/timetable', timetableRoutes);
 app.use('/api/v1/fees', feeRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
 
 // Base Route
 app.get('/', (req, res) => {
