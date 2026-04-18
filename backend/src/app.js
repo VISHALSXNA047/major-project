@@ -7,6 +7,7 @@ const config = require('./config');
 const logger = require('./common/logger');
 
 const authRoutes = require('./modules/auth/auth.routes');
+const userRoutes = require('./modules/user/user.routes');
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.options('*', cors());
 
 // API Routes
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/users', userRoutes);
 
 // Base Route
 app.get('/', (req, res) => {
