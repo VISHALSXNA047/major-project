@@ -9,6 +9,7 @@ const logger = require('./common/logger');
 const authRoutes = require('./modules/auth/auth.routes');
 const userRoutes = require('./modules/user/user.routes');
 const attendanceRoutes = require('./modules/attendance/attendance.routes');
+const marksRoutes = require('./modules/marks/marks.routes');
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.options('*', cors());
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/attendance', attendanceRoutes);
+app.use('/api/v1/marks', marksRoutes);
 
 // Base Route
 app.get('/', (req, res) => {
