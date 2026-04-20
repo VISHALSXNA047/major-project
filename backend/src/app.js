@@ -18,6 +18,7 @@ const timetableRoutes = require('./modules/timetable/timetable.routes');
 const feeRoutes = require('./modules/fees/fee.routes');
 const notificationRoutes = require('./modules/notification/notification.routes');
 const assignmentRoutes = require('./modules/assignment/assignment.routes');
+const adminRoutes = require('./modules/admin/admin.routes');
 
 const app = express();
 
@@ -60,6 +61,7 @@ app.use('/api/v1/timetable', timetableRoutes);
 app.use('/api/v1/fees', feeRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/assignments', assignmentRoutes);
+app.use('/api/v1/admin', adminRoutes);
 
 // Error Handling
 app.use(errorConverter);
