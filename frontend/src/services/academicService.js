@@ -5,11 +5,16 @@ const academicService = {
   getStudentAttendance: async (studentId = null) => {
     const url = studentId ? `/attendance/report/${studentId}` : '/attendance/report';
     const response = await api.get(url);
-    return response.data; // data: { overallPercentage, subjectWise: [] }
+    return response.data;
   },
   
   markAttendance: async (attendanceData) => {
     const response = await api.post('/attendance/mark', attendanceData);
+    return response.data;
+  },
+
+  getDailyAttendance: async (subjectId, date) => {
+    const response = await api.get('/attendance/daily', { params: { subjectId, date } });
     return response.data;
   },
 
@@ -21,7 +26,13 @@ const academicService = {
   },
 
   addMarks: async (marksData) => {
+    // marksData can be a single object or an array
     const response = await api.post('/marks', marksData);
+    return response.data;
+  },
+
+  overrideMarks: async (marksId, data) => {
+    const response = await api.patch(`/marks/override/${marksId}`, data);
     return response.data;
   },
 

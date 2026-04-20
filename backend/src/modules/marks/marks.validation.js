@@ -1,13 +1,15 @@
 const { z } = require('zod');
 
+const marksSchema = z.object({
+  studentId: z.string().regex(/^[0-9a-fA-F]{24}$/),
+  subjectId: z.string().regex(/^[0-9a-fA-F]{24}$/),
+  examType: z.enum(['INTERNAL', 'EXTERNAL', 'LAB', 'PRACTICAL']),
+  marks: z.number().min(0),
+  maxMarks: z.number().min(1).default(100),
+});
+
 const addMarks = z.object({
-  body: z.object({
-    student: z.string().regex(/^[0-9a-fA-F]{24}$/),
-    subject: z.string(),
-    examType: z.string(),
-    marksObtained: z.number().min(0),
-    maxMarks: z.number().min(1),
-  }),
+  body: z.union([marksSchema, z.array(marksSchema)]),
 });
 
 const overrideMarks = z.object({
@@ -16,7 +18,7 @@ const overrideMarks = z.object({
   }),
   body: z.object({
     marksObtained: z.number().min(0),
-    reason: z.string().min(10), // Enforcement of professional justification
+    reason: z.string().min(10),
   }),
 });
 
