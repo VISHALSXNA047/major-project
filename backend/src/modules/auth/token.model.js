@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const refreshTokenSchema = new mongoose.Schema(
+const tokenSchema = new mongoose.Schema(
   {
     token: {
       type: String,
@@ -10,6 +10,11 @@ const refreshTokenSchema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
+      required: true,
+    },
+    type: {
+      type: String,
+      enum: ['REFRESH', 'RESET_PASSWORD', 'VERIFY_EMAIL'],
       required: true,
     },
     expires: {
@@ -26,5 +31,5 @@ const refreshTokenSchema = new mongoose.Schema(
   }
 );
 
-const RefreshToken = mongoose.model('RefreshToken', refreshTokenSchema);
-module.exports = RefreshToken;
+const Token = mongoose.model('Token', tokenSchema);
+module.exports = Token;

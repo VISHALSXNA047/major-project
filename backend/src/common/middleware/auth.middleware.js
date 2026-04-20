@@ -2,7 +2,7 @@ const jwt = require('jsonwebtoken');
 const httpStatus = require('http-status');
 const config = require('../../config');
 const { redisClient } = require('../../database/redis');
-const User = require('../../modules/user/user.model');
+const { User } = require('../../modules/user/user.model');
 
 const auth = (...requiredRoles) => async (req, res, next) => {
   try {

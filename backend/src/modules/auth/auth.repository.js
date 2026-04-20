@@ -1,5 +1,5 @@
-const User = require('../user/user.model');
-const RefreshToken = require('./token.model');
+const { User } = require('../user/user.model');
+const Token = require('./token.model');
 
 /**
  * Auth Repository
@@ -14,16 +14,28 @@ class AuthRepository {
     return User.findById(id);
   }
 
-  async saveRefreshToken(tokenData) {
-    return RefreshToken.create(tokenData);
+  async createUser(userData) {
+    return User.create(userData);
   }
 
-  async getRefreshToken(token) {
-    return RefreshToken.findOne({ token, isBlacklisted: false });
+  async updateUserById(userId, updateBody) {
+    return User.findByIdAndUpdate(userId, updateBody, { new: true });
   }
 
-  async updateRefreshToken(id, update) {
-    return RefreshToken.findByIdAndUpdate(id, update, { new: true });
+  async saveToken(tokenData) {
+    return Token.create(tokenData);
+  }
+
+  async getToken(token, type) {
+    return Token.findOne({ token, type, isBlacklisted: false });
+  }
+
+  async deleteToken(id) {
+    return Token.findByIdAndDelete(id);
+  }
+
+  async blacklistToken(id) {
+    return Token.findByIdAndUpdate(id, { isBlacklisted: true });
   }
 }
 

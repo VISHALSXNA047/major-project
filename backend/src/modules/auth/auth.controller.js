@@ -45,9 +45,45 @@ class AuthController {
     await authService.logout(req.body.refreshToken);
     
     sendResponse(res, {
-      statusCode: httpStatus.OK,
+      statusCode: httpStatus.NO_CONTENT,
       success: true,
       message: 'Logged out successfully',
+    });
+  });
+
+  forgotPassword = catchAsync(async (req, res) => {
+    await authService.forgotPassword(req.body.email);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Password reset email sent',
+    });
+  });
+
+  resetPassword = catchAsync(async (req, res) => {
+    await authService.resetPassword(req.query.token, req.body.password);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Password reset successful',
+    });
+  });
+
+  sendVerificationEmail = catchAsync(async (req, res) => {
+    await authService.sendVerificationEmail(req.user);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Verification email sent',
+    });
+  });
+
+  verifyEmail = catchAsync(async (req, res) => {
+    await authService.verifyEmail(req.query.token);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Email verified successfully',
     });
   });
 }
