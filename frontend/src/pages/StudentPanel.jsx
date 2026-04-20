@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { 
   Box, Typography, Grid, Paper, LinearProgress, 
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, 
-  Chip, CircularProgress, Skeleton, Alert
+  Chip, CircularProgress, Skeleton, Alert, Avatar
 } from '@mui/material';
 import academicService from '../services/academicService';
 import { useSnackbar } from 'notistack';
 import { motion } from 'framer-motion';
+import { Award, BookOpen, CheckCircle2, TrendingUp } from 'lucide-react';
 
 const StudentPanel = () => {
   const [data, setData] = useState({ attendance: null, marks: [] });
@@ -38,31 +39,47 @@ const StudentPanel = () => {
       <Box sx={{ py: 4 }}>
         <Skeleton variant="text" width={400} height={60} sx={{ mb: 4 }} />
         <Grid container spacing={3}>
-          <Grid item xs={12} md={6}><Skeleton variant="rectangular" height={300} sx={{ borderRadius: 4 }} /></Grid>
-          <Grid item xs={12} md={6}><Skeleton variant="rectangular" height={300} sx={{ borderRadius: 4 }} /></Grid>
+          <Grid item xs={12} md={6}><Skeleton variant="rectangular" height={400} sx={{ borderRadius: 6 }} /></Grid>
+          <Grid item xs={12} md={6}><Skeleton variant="rectangular" height={400} sx={{ borderRadius: 6 }} /></Grid>
         </Grid>
       </Box>
     );
   }
 
+  const getGradeColor = (grade) => {
+    if (grade.startsWith('A')) return 'success';
+    if (grade.startsWith('B')) return 'primary';
+    if (grade.startsWith('C')) return 'warning';
+    return 'error';
+  };
+
   return (
     <Box>
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <Typography variant="h4" sx={{ mb: 4, fontWeight: 800 }}>My Academic Progress</Typography>
+      <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
+        <Typography variant="h4" sx={{ mb: 4, fontWeight: 800 }}>Student Achievement Record</Typography>
       </motion.div>
 
-      <Grid container spacing={3}>
-        {/* Attendance Summary */}
+      <Grid container spacing={4}>
+        {/* Attendance Insights */}
         <Grid item xs={12} md={6}>
-          <Paper sx={{ p: 3, borderRadius: 4, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
-            <Typography variant="h6" sx={{ mb: 3, fontWeight: 700 }}>Attendance Insights</Typography>
+          <Paper sx={{ p: 4, borderRadius: 6, boxShadow: '0 10px 40px rgba(0,0,0,0.02)', position: 'relative', overflow: 'hidden' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 4 }}>
+              <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'primary.soft', color: 'primary.main' }}>
+                <CheckCircle2 size={24} />
+              </Box>
+              <Typography variant="h6" sx={{ fontWeight: 800 }}>Participation Metrics</Typography>
+            </Box>
+
             {data.attendance?.subjectWise?.length > 0 ? (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {data.attendance.subjectWise.map((subject) => (
                   <Box key={subject.subjectId}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{subject.subjectId?.name || 'Subject'}</Typography>
-                      <Typography variant="body2" color="primary.main" sx={{ fontWeight: 700 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1.5 }}>
+                      <Box>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>{subject.subjectId?.name || 'Academic Unit'}</Typography>
+                        <Typography variant="caption" color="text.secondary">{subject.present} / {subject.total} Sessions</Typography>
+                      </Box>
+                      <Typography variant="h6" color="primary.main" sx={{ fontWeight: 800 }}>
                         {subject.percentage.toFixed(1)}%
                       </Typography>
                     </Box>
@@ -70,51 +87,65 @@ const StudentPanel = () => {
                       variant="determinate" 
                       value={subject.percentage} 
                       sx={{ 
-                        height: 8, 
-                        borderRadius: 4, 
-                        bgcolor: 'rgba(0,0,0,0.03)',
-                        '& .MuiLinearProgress-bar': { borderRadius: 4 }
+                        height: 10, borderRadius: 5, bgcolor: 'rgba(0,0,0,0.03)',
+                        '& .MuiLinearProgress-bar': { borderRadius: 5 }
                       }}
                     />
                   </Box>
                 ))}
               </Box>
             ) : (
-              <Alert severity="info" sx={{ borderRadius: 3 }}>No attendance data recorded yet.</Alert>
+              <Alert severity="info" variant="outlined" sx={{ borderRadius: 4 }}>No attendance records found.</Alert>
             )}
           </Paper>
         </Grid>
 
-        {/* Marks Summary */}
+        {/* Examination Results */}
         <Grid item xs={12} md={6}>
-          <Paper sx={{ p: 3, borderRadius: 4, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
-            <Typography variant="h6" sx={{ mb: 3, fontWeight: 700 }}>Assessment Records</Typography>
+          <Paper sx={{ p: 4, borderRadius: 6, boxShadow: '0 10px 40px rgba(0,0,0,0.02)' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 4 }}>
+              <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'secondary.soft', color: 'secondary.main' }}>
+                <Award size={24} />
+              </Box>
+              <Typography variant="h6" sx={{ fontWeight: 800 }}>Academic Performance</Typography>
+            </Box>
+
             {data.marks.length > 0 ? (
               <TableContainer>
-                <Table size="small">
+                <Table>
                   <TableHead>
                     <TableRow>
-                      <TableCell sx={{ fontWeight: 700 }}>Subject</TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>Outcome</TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
+                      <TableCell sx={{ fontWeight: 700, opacity: 0.6 }}>Course</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 700, opacity: 0.6 }}>Status</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 700, opacity: 0.6 }}>Grade</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {data.marks.map((record) => (
                       <TableRow key={record._id} hover>
                         <TableCell>
-                          <Typography variant="body2" sx={{ fontWeight: 600 }}>{record.subjectId?.name || 'Subject'}</Typography>
-                          <Typography variant="caption" color="text.secondary">{record.examType}</Typography>
+                          <Typography variant="body2" sx={{ fontWeight: 700 }}>{record.subjectId?.name || 'Unit'}</Typography>
+                          <Typography variant="caption" color="text.secondary">{record.examType} ({record.marks}/{record.maxMarks})</Typography>
                         </TableCell>
-                        <TableCell sx={{ fontWeight: 700 }}>{record.marks}</TableCell>
-                        <TableCell>
+                        <TableCell align="center">
                           <Chip 
-                            label={record.marks >= 40 ? 'Qualified' : 'Requires Review'} 
+                            label={record.status} 
                             size="small" 
-                            color={record.marks >= 40 ? 'success' : 'error'}
+                            color={record.status === 'PASS' ? 'success' : 'error'}
                             variant="soft"
-                            sx={{ fontWeight: 700 }}
+                            sx={{ fontWeight: 800, px: 1 }}
                           />
+                        </TableCell>
+                        <TableCell align="right">
+                          <Avatar sx={{ 
+                            width: 32, height: 32, 
+                            bgcolor: `${getGradeColor(record.grade)}.soft`, 
+                            color: `${getGradeColor(record.grade)}.main`,
+                            fontSize: 14, fontWeight: 900,
+                            ml: 'auto'
+                          }}>
+                            {record.grade}
+                          </Avatar>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -122,7 +153,7 @@ const StudentPanel = () => {
                 </Table>
               </TableContainer>
             ) : (
-              <Alert severity="info" sx={{ borderRadius: 3 }}>No marks recorded yet.</Alert>
+              <Alert severity="info" variant="outlined" sx={{ borderRadius: 4 }}>No assessment results published yet.</Alert>
             )}
           </Paper>
         </Grid>
