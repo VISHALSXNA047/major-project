@@ -1,7 +1,7 @@
 import api from './api';
 
 const academicService = {
-  // Attendance
+  // ... existing methods ...
   getStudentAttendance: async (studentId = null) => {
     const url = studentId ? `/attendance/report/${studentId}` : '/attendance/report';
     const response = await api.get(url);
@@ -18,7 +18,6 @@ const academicService = {
     return response.data;
   },
 
-  // Marks
   getStudentMarks: async (studentId = null) => {
     const url = studentId ? `/marks/report/${studentId}` : '/marks/report';
     const response = await api.get(url);
@@ -26,19 +25,24 @@ const academicService = {
   },
 
   addMarks: async (marksData) => {
-    // marksData can be a single object or an array
     const response = await api.post('/marks', marksData);
     return response.data;
   },
 
-  overrideMarks: async (marksId, data) => {
-    const response = await api.patch(`/marks/override/${marksId}`, data);
+  // Fees
+  getFeeSummary: async (studentId = null) => {
+    const url = studentId ? `/fees/summary/${studentId}` : '/fees/my-summary';
+    const response = await api.get(url);
     return response.data;
   },
 
-  // Fees
-  getFeeSummary: async () => {
-    const response = await api.get('/fees/my-summary');
+  getAllFeeAccounts: async (params) => {
+    const response = await api.get('/fees/accounts', { params });
+    return response.data;
+  },
+
+  recordFeeTransaction: async (txnData) => {
+    const response = await api.post('/fees/transaction', txnData);
     return response.data;
   }
 };

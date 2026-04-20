@@ -12,6 +12,9 @@ router.get('/my-summary', auth('STUDENT'), feeController.getMySummary);
 // Admins/HODs view any student's summary
 router.get('/summary/:studentId', auth('ADMIN', 'HOD'), feeController.getStudentSummaryAdmin);
 
+// Admin Treasury view
+router.get('/accounts', auth('ADMIN'), feeController.getAllAccounts);
+
 // Only ADMIN can record institutional transactions
 router.post('/transaction', auth('ADMIN'), validate(feeValidation.addTransaction), feeController.addTransaction);
 

@@ -20,28 +20,37 @@ class FeesService {
     }
 
     // 1. Record Transaction
-    await feeRepository.createTransaction({
+    const transaction = await feeRepository.createTransaction({
       tenantId,
-      student: studentId,
+      feeId: feeAccount._id,
       amount,
       method,
+      date: new Date(),
     });
 
     // 2. Update Fee Account
     const newPaidAmount = feeAccount.paidAmount + amount;
-    let status = 'PARTIAL';
-    if (newPaidAmount >= feeAccount.totalAmount) status = 'PAID';
+    let status = 'partial';
+    if (newPaidAmount >= feeAccount.totalAmount) status = 'paid';
 
-    return feeRepository.updateFee(feeAccount.id, {
+    const updatedAccount = await feeRepository.updateFee(feeAccount._id, {
       paidAmount: newPaidAmount,
       status,
     });
+
+    return { account: updatedAccount, transaction };
   }
 
   async getSummary(studentId, tenantId) {
     const fee = await feeRepository.findFeeByStudent(studentId, tenantId);
-    const transactions = await feeRepository.listRecentTransactions(studentId, tenantId);
+    if (!fee) return { fee: null, transactions: [] };
+    
+    const transactions = await feeRepository.listRecentTransactions(fee._id, tenantId);
     return { fee, transactions };
+  }
+
+  async getAllAccounts(tenantId, filter) {
+    return feeRepository.listAllAcounts(tenantId, filter);
   }
 }
 

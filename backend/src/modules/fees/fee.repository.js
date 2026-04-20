@@ -17,10 +17,13 @@ class FeesRepository {
     return Transaction.create(transactionData);
   }
 
-  async listRecentTransactions(studentId, tenantId) {
-    // Note: Transaction schema uses feeId to link. 
-    // This query might need refinement depending on how we group transactions.
-    return Transaction.find({ tenantId }).sort({ createdAt: -1 }).limit(10);
+  async listRecentTransactions(feeId, tenantId) {
+    return Transaction.find({ feeId, tenantId }).sort({ date: -1 }).limit(20);
+  }
+
+  // Admin view: List all fee accounts
+  async listAllAcounts(tenantId, filter = {}) {
+    return Fees.find({ tenantId, ...filter }).populate('studentId', 'email name');
   }
 }
 
