@@ -2,8 +2,9 @@ import api from './api';
 
 const academicService = {
   // Attendance
-  getStudentAttendance: async () => {
-    const response = await api.get('/attendance/report');
+  getStudentAttendance: async (studentId = null) => {
+    const url = studentId ? `/attendance/report/${studentId}` : '/attendance/report';
+    const response = await api.get(url);
     return response.data; // data: { overallPercentage, subjectWise: [] }
   },
   
@@ -13,19 +14,20 @@ const academicService = {
   },
 
   // Marks
-  getStudentMarks: async () => {
-    const response = await api.get('/marks/me');
+  getStudentMarks: async (studentId = null) => {
+    const url = studentId ? `/marks/report/${studentId}` : '/marks/report';
+    const response = await api.get(url);
     return response.data;
   },
 
   addMarks: async (marksData) => {
-    const response = await api.post('/marks/add', marksData);
+    const response = await api.post('/marks', marksData);
     return response.data;
   },
 
   // Fees
   getFeeSummary: async () => {
-    const response = await api.get('/fees/me');
+    const response = await api.get('/fees/my-summary');
     return response.data;
   }
 };

@@ -18,7 +18,6 @@ class UserController {
   });
 
   updateMyProfile = catchAsync(async (req, res) => {
-    // Note: Business rule only allows Students to have the edit-limit constraint
     if (req.user.role !== 'STUDENT') {
       return sendResponse(res, {
         statusCode: httpStatus.FORBIDDEN,
@@ -48,6 +47,61 @@ class UserController {
       success: true,
       message: approved ? 'Profile update approved and applied' : 'Profile update rejected',
       data: updatedProfile,
+    });
+  });
+
+  // --- ADMIN ACTIONS ---
+
+  getUsers = catchAsync(async (req, res) => {
+    const { role, status, search, page, limit } = req.query;
+    const filter = {};
+    if (role) filter.role = role;
+    if (status) filter.status = status;
+    if (search) {
+      filter.$or = [
+        { email: { $regex: search, $options: 'i' } }
+        // Note: Can add more search fields if needed
+      ];
+    }
+    
+    const options = {
+      page: parseInt(page, 10) || 1,
+      limit: parseInt(limit, 10) || 10,
+    };
+
+    const result = await userService.queryUsers(filter, options);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      data: result,
+    });
+  });
+
+  updateUser = catchAsync(async (req, res) => {
+    const user = await userService.updateUser(req.params.userId, req.body);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'User updated successfully',
+      data: user,
+    });
+  });
+
+  deleteUser = catchAsync(async (req, res) => {
+    await userService.deleteUser(req.params.userId);
+    sendResponse(res, {
+      statusCode: httpStatus.NO_CONTENT,
+      success: true,
+      message: 'User deleted successfully',
+    });
+  });
+
+  getStats = catchAsync(async (req, res) => {
+    const stats = await userService.getAdminStats();
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      data: stats,
     });
   });
 }

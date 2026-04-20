@@ -16,7 +16,6 @@ class UserService {
       throw new ApiError(httpStatus.NOT_FOUND, 'Student profile not found');
     }
 
-    // Logic: Auto-allow up to 3 edits
     if (profile.editCount < 3) {
       const updatedProfile = await userRepository.updateStudentProfile(userId, {
         ...updateBody,
@@ -25,7 +24,6 @@ class UserService {
       return { status: 'APPLIED', data: updatedProfile };
     }
 
-    // Logic: Limit reached -> Enter Approval Workflow
     const pendingProfile = await userRepository.updateStudentProfile(userId, {
       pendingData: updateBody,
       approvalRequired: true,
@@ -48,14 +46,12 @@ class UserService {
     }
 
     if (!isApproved) {
-      // Clear pending data on rejection
       return userRepository.updateStudentProfile(studentUserId, {
         approvalRequired: false,
         pendingData: {},
       });
     }
 
-    // Apply pending data on approval
     return userRepository.updateStudentProfile(studentUserId, {
       ...profile.pendingData,
       approvalRequired: false,
@@ -75,6 +71,34 @@ class UserService {
     }
     
     return { user, profile };
+  }
+
+  // --- ADMIN METHODS ---
+
+  async queryUsers(filter, options) {
+    const users = await userRepository.findAll(filter, options);
+    const totalResults = await userRepository.count(filter);
+    return { users, totalResults };
+  }
+
+  async updateUser(userId, updateBody) {
+    const user = await userRepository.findById(userId);
+    if (!user) {
+      throw new ApiError(httpStatus.NOT_FOUND, 'User not found');
+    }
+    return userRepository.update(userId, updateBody);
+  }
+
+  async deleteUser(userId) {
+    const user = await userRepository.findById(userId);
+    if (!user) {
+      throw new ApiError(httpStatus.NOT_FOUND, 'User not found');
+    }
+    return userRepository.delete(userId);
+  }
+
+  async getAdminStats() {
+    return userRepository.getAggregatedStats();
   }
 }
 
