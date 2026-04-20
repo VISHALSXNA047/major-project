@@ -16,12 +16,13 @@ export const authSlice = createSlice({
     setLoading: (state, action) => {
       state.loading = action.payload;
     },
-    setCredentials: (state, { payload: { user, token } }) => {
+    setCredentials: (state, { payload: { user, token, refreshToken } }) => {
       state.user = user;
       state.token = token;
       state.isAuthenticated = true;
       localStorage.setItem('user', JSON.stringify(user));
       localStorage.setItem('token', token);
+      if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
     },
     logout: (state) => {
       state.user = null;
@@ -29,6 +30,7 @@ export const authSlice = createSlice({
       state.isAuthenticated = false;
       localStorage.removeItem('user');
       localStorage.removeItem('token');
+      localStorage.removeItem('refreshToken');
     },
   },
 });
