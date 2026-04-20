@@ -12,14 +12,14 @@ class TimetableService {
    * Validates Resource availability: Faculty, Room, and Batch
    */
   async createSchedule(adminId, tenantId, scheduleData) {
-    const { faculty, room, batch, day, timeSlot } = scheduleData;
+    const { facultyId, room, batch, day, timeSlot } = scheduleData;
 
     // Core Business Rule: Prevent Overlaps
-    const conflict = await timetableRepository.findConflicts(tenantId, day, timeSlot, { faculty, room, batch });
+    const conflict = await timetableRepository.findConflicts(tenantId, day, timeSlot, { facultyId, room, batch });
     
     if (conflict) {
       let resource = 'Resource';
-      if (conflict.faculty.toString() === faculty) resource = 'Faculty member';
+      if (conflict.facultyId && conflict.facultyId.toString() === facultyId) resource = 'Faculty member';
       else if (conflict.room === room) resource = 'Classroom';
       else if (conflict.batch === batch) resource = 'Student batch';
       
@@ -33,8 +33,12 @@ class TimetableService {
     });
   }
 
-  async getDepartmentTimetable(departmentId, tenantId) {
-    return timetableRepository.findByDepartment(departmentId, tenantId);
+  async getBatchTimetable(batch, tenantId) {
+    return timetableRepository.findByBatch(batch, tenantId);
+  }
+
+  async getFacultyTimetable(facultyId, tenantId) {
+    return timetableRepository.findByFaculty(facultyId, tenantId);
   }
 }
 

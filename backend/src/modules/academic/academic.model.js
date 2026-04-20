@@ -53,6 +53,7 @@ const timetableSchema = new mongoose.Schema(
     subjectId: { type: mongoose.Schema.Types.ObjectId, ref: 'Subject', required: true },
     facultyId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     room: { type: String, required: true },
+    batch: { type: String, required: true },
     day: { type: String, enum: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'], required: true },
     timeSlot: { type: String, required: true },
   },

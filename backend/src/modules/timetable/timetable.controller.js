@@ -20,12 +20,21 @@ class TimetableController {
 
   getBatchTimetable = catchAsync(async (req, res) => {
     const { batch } = req.params;
-    const data = await timetableService.getDepartmentTimetable(batch, req.user.tenantId);
+    const data = await timetableService.getBatchTimetable(batch, req.user.tenantId);
     
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: 'Batch timetable retrieved',
+      data,
+    });
+  });
+
+  getFacultyTimetable = catchAsync(async (req, res) => {
+    const data = await timetableService.getFacultyTimetable(req.user.id, req.user.tenantId);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
       data,
     });
   });

@@ -9,7 +9,10 @@ const router = express.Router();
 // Only ADMIN and HOD can create schedules
 router.post('/', auth('ADMIN', 'HOD'), validate(timetableValidation.createSchedule), timetableController.createSchedule);
 
-// Accessible by all authenticated users to view
+// Faculty can see their own schedule
+router.get('/faculty', auth('FACULTY'), timetableController.getFacultyTimetable);
+
+// Accessible by all authenticated users to view a batch schedule
 router.get('/:batch', auth(), timetableController.getBatchTimetable);
 
 module.exports = router;
