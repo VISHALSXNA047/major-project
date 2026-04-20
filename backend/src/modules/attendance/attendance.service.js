@@ -9,21 +9,26 @@ const { ApiError } = require('../../common/utils/apiProxy');
 class AttendanceService {
   /**
    * Mark Attendance (Faculty only)
-   * Prevents duplicates via DB Index + Service validation
    */
   async markAttendance(facultyId, tenantId, attendanceData) {
     const formattedRecords = attendanceData.map(record => ({
-      ...record,
+      studentId: record.student,
+      subjectId: record.subject,
+      date: record.date,
+      status: record.status,
       tenantId,
-      facultyId, // Recording who marked it
+      facultyId,
     }));
 
     try {
       return await attendanceRepository.bulkSave(formattedRecords);
     } catch (error) {
-      // Handle the case where the whole batch might fail due to duplicates if ordered were true
-      // Since ordered is false, we just report the result
-      throw new ApiError(httpStatus.PARTIAL_CONTENT, 'Some attendance records already exists for this date/subject/student combination.');
+      // In bulk insert with ordered:false, Mongoose throws error if any unique constraint fails
+      // We can eat this error or return success. Usually, overwrite is better but here we just prevent duplicates.
+      if (error.name === 'BulkWriteError' || error.code === 11000) {
+        return { message: 'Attendance processed (duplicates skipped)' };
+      }
+      throw error;
     }
   }
 
@@ -52,6 +57,13 @@ class AttendanceService {
       overallPercentage: parseFloat(overallPercentage.toFixed(2)),
       subjectWise
     };
+  }
+
+  /**
+   * Get Attendance for a specific day and subject (for Faculty review)
+   */
+  async getDailyAttendance(subjectId, date, tenantId) {
+    return attendanceRepository.findBySubjectAndDate(subjectId, date, tenantId);
   }
 }
 

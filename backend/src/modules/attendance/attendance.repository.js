@@ -9,28 +9,36 @@ class AttendanceRepository {
    * Bulk insert with duplicate omission
    */
   async bulkSave(records) {
-    // Using ordered: false ensures that if one record is a duplicate (DB unique index), 
-    // the rest are still processed.
-    return Attendance.insertMany(records, { ordered: false });
+    // Normalizing status to lowercase for DB consistency
+    const normalizedRecords = records.map(r => ({
+      ...r,
+      status: r.status.toLowerCase()
+    }));
+    return Attendance.insertMany(normalizedRecords, { ordered: false });
   }
 
   async findByStudent(studentId, tenantId) {
-    return Attendance.find({ student: studentId, tenantId });
+    return Attendance.find({ studentId, tenantId }).populate('subjectId', 'name code');
   }
 
   async getAggregateStats(studentId, tenantId) {
     return Attendance.aggregate([
-      { $match: { student: studentId, tenantId } },
+      { $match: { studentId, tenantId } },
       {
         $group: {
-          _id: '$subject',
+          _id: '$subjectId',
           totalClasses: { $sum: 1 },
           presentCount: {
-            $sum: { $cond: [{ $eq: ['$status', 'PRESENT'] }, 1, 0] },
+            $sum: { $cond: [{ $eq: ['$status', 'present'] }, 1, 0] },
           },
         },
       },
     ]);
+  }
+
+  // Admin/Faculty view: Get attendance for a specific subject and date
+  async findBySubjectAndDate(subjectId, date, tenantId) {
+    return Attendance.find({ subjectId, date, tenantId }).populate('studentId', 'email');
   }
 }
 

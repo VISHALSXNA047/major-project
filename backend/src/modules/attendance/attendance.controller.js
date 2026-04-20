@@ -19,15 +19,23 @@ class AttendanceController {
   });
 
   getReport = catchAsync(async (req, res) => {
-    // If student is checking, use their ID. If Faculty/Admin, use ID from params.
     const studentId = req.user.role === 'STUDENT' ? req.user.id : req.params.studentId;
-    
     const data = await attendanceService.getStudentReport(studentId, req.user.tenantId);
     
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: 'Attendance report generated',
+      data,
+    });
+  });
+
+  getDaily = catchAsync(async (req, res) => {
+    const { subjectId, date } = req.query;
+    const data = await attendanceService.getDailyAttendance(subjectId, date, req.user.tenantId);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
       data,
     });
   });

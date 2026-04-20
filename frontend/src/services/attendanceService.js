@@ -12,9 +12,13 @@ const attendanceService = {
     return response.data;
   },
 
-  // Extension for Faculty: Get students list for marking attendance
-  getStudentsByDept: async (deptId) => {
-    const response = await api.get('/users', { params: { role: 'STUDENT', departmentId: deptId } });
+  getDailyAttendance: async (subjectId, date) => {
+    const response = await api.get('/attendance/daily', { params: { subjectId, date } });
+    return response.data;
+  },
+
+  getStudents: async (params) => {
+    const response = await api.get('/users', { params: { role: 'STUDENT', ...params } });
     return response.data;
   }
 };
