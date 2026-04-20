@@ -4,28 +4,36 @@ const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
 
 /**
  * Notification Controller
- * Management of user notification feeds and institutional broadcasts
  */
 class NotificationController {
-  broadcast = catchAsync(async (req, res) => {
-    // Note: This matches the /api/v1/notification POST requirement
-    await notificationService.broadcast(req.user.tenantId, req.body);
+  create = catchAsync(async (req, res) => {
+    const notification = await notificationService.createNotification(req.user.tenantId, req.user.id, req.body);
     
     sendResponse(res, {
-      statusCode: httpStatus.ACCEPTED,
+      statusCode: httpStatus.CREATED,
       success: true,
-      message: 'Broadcasting in progress',
+      data: notification,
     });
   });
 
-  getMyNotifications = catchAsync(async (req, res) => {
-    const notifications = await notificationService.getUserFeed(req.user.id, req.user.tenantId);
+  getMyFeed = catchAsync(async (req, res) => {
+    const notifications = await notificationService.getUserFeed(req.user, req.user.tenantId);
     
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: 'Notification feed retrieved',
       data: notifications,
+    });
+  });
+
+  markAsRead = catchAsync(async (req, res) => {
+    const { id } = req.params;
+    await notificationService.markRead(id, req.user.id);
+    
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Notification acknowledged',
     });
   });
 }

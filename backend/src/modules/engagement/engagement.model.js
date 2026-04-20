@@ -51,6 +51,7 @@ const notificationSchema = new mongoose.Schema(
     message: { type: String, required: true },
     targetRole: { type: String, enum: ['ADMIN', 'HOD', 'FACULTY', 'STUDENT', 'ALL'] },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    readBy: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   },
   { timestamps: true }
 );

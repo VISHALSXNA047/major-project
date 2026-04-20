@@ -9,14 +9,26 @@ class NotificationRepository {
     return Notification.create(data);
   }
 
-  async saveBatch(records) {
-    return Notification.insertMany(records);
+  async findByFilter(filter, tenantId) {
+    return Notification.find({ ...filter, tenantId })
+      .sort({ createdAt: -1 })
+      .limit(50);
   }
 
-  async findByUser(userId, tenantId) {
-    // Note: Engagement schema uses targetRole or specific logic. 
-    // This query might need to be role-aware depending on implementation.
-    return Notification.find({ tenantId }).sort({ createdAt: -1 }).limit(50);
+  async findById(id) {
+    return Notification.findById(id);
+  }
+
+  async markAsRead(id, userId) {
+    return Notification.findByIdAndUpdate(
+      id,
+      { $addToSet: { readBy: userId } },
+      { new: true }
+    );
+  }
+
+  async delete(id) {
+    return Notification.findByIdAndDelete(id);
   }
 }
 

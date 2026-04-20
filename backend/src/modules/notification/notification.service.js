@@ -1,5 +1,4 @@
 const notificationRepository = require('./notification.repository');
-const User = require('../user/user.model');
 
 /**
  * Notification Service
@@ -7,33 +6,39 @@ const User = require('../user/user.model');
  */
 class NotificationService {
   /**
-   * Broadcast to a specific role
-   * Optimized for multi-tenant segment reach
+   * Create a single broadcast notification
    */
-  async broadcast(tenantId, broadcastData) {
-    const { role, title, message } = broadcastData;
-    
-    // 1. Identify Target Recipients
-    const filter = { tenantId, status: 'ACTIVE' };
-    if (role !== 'ALL') filter.role = role;
-    
-    const users = await User.find(filter).select('_id');
-
-    // 2. Prepare Batch Records
-    const notifications = users.map(user => ({
+  async createNotification(tenantId, adminId, data) {
+    return notificationRepository.save({
+      ...data,
       tenantId,
-      recipient: user._id,
-      roleRecipient: role,
-      title,
-      message,
-    }));
-
-    // 3. Persist (In a large-scale system, this would be queued via BullMQ)
-    return notificationRepository.saveBatch(notifications);
+      createdBy: adminId
+    });
   }
 
-  async getUserFeed(userId, tenantId) {
-    return notificationRepository.findByUser(userId, tenantId);
+  /**
+   * Get Feed for User
+   * Returns notifications matching their role or aimed at ALL
+   */
+  async getUserFeed(user, tenantId) {
+    const filter = {
+      targetRole: { $in: [user.role, 'ALL'] }
+    };
+    
+    const notifications = await notificationRepository.findByFilter(filter, tenantId);
+    
+    // Map to include 'isRead' locally for the user
+    return notifications.map(n => {
+      const doc = n.toObject();
+      return {
+        ...doc,
+        isRead: doc.readBy.some(id => id.toString() === user.id.toString())
+      };
+    });
+  }
+
+  async markRead(notificationId, userId) {
+    return notificationRepository.markAsRead(notificationId, userId);
   }
 }
 
