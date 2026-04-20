@@ -1,6 +1,7 @@
 const httpStatus = require('http-status');
 const timetableService = require('./timetable.service');
 const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
+const { StudentProfile } = require('../user/user.model');
 
 /**
  * Timetable Controller
@@ -26,6 +27,31 @@ class TimetableController {
       statusCode: httpStatus.OK,
       success: true,
       message: 'Batch timetable retrieved',
+      data,
+    });
+  });
+
+  getMyTimetable = catchAsync(async (req, res) => {
+    let batch = req.query.batch;
+    
+    if (!batch && req.user.role === 'STUDENT') {
+      const profile = await StudentProfile.findOne({ userId: req.user.id });
+      batch = profile?.academicDetails?.batch;
+    }
+
+    if (!batch) {
+      return sendResponse(res, {
+        statusCode: httpStatus.BAD_REQUEST,
+        success: false,
+        message: 'No batch identifier found for your profile',
+      });
+    }
+
+    const data = await timetableService.getDepartmentTimetable(batch, req.user.tenantId);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Personal timetable retrieved',
       data,
     });
   });
