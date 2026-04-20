@@ -1,9 +1,9 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios';
+import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   user: JSON.parse(localStorage.getItem('user')) || null,
   token: localStorage.getItem('token') || null,
+  refreshToken: localStorage.getItem('refreshToken') || null,
   isAuthenticated: !!localStorage.getItem('token'),
   loading: false,
   error: null,
@@ -16,22 +16,32 @@ export const authSlice = createSlice({
     setLoading: (state, action) => {
       state.loading = action.payload;
     },
-    setCredentials: (state, { payload: { user, token } }) => {
+    setCredentials: (state, { payload: { user, tokens } }) => {
       state.user = user;
-      state.token = token;
+      state.token = tokens.access.token;
+      state.refreshToken = tokens.refresh.token;
       state.isAuthenticated = true;
       localStorage.setItem('user', JSON.stringify(user));
-      localStorage.setItem('token', token);
+      localStorage.setItem('token', tokens.access.token);
+      localStorage.setItem('refreshToken', tokens.refresh.token);
+    },
+    updateTokens: (state, { payload: { tokens } }) => {
+      state.token = tokens.access.token;
+      state.refreshToken = tokens.refresh.token;
+      localStorage.setItem('token', tokens.access.token);
+      localStorage.setItem('refreshToken', tokens.refresh.token);
     },
     logout: (state) => {
       state.user = null;
       state.token = null;
+      state.refreshToken = null;
       state.isAuthenticated = false;
       localStorage.removeItem('user');
       localStorage.removeItem('token');
+      localStorage.removeItem('refreshToken');
     },
   },
 });
 
-export const { setLoading, setCredentials, logout } = authSlice.actions;
+export const { setLoading, setCredentials, updateTokens, logout } = authSlice.actions;
 export default authSlice.reducer;

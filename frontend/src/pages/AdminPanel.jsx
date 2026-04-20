@@ -11,6 +11,8 @@ import userService from '../services/userService';
 import authService from '../services/authService';
 import { useSnackbar } from 'notistack';
 
+import api from '../services/api';
+
 const AdminPanel = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -290,8 +292,5 @@ const AdminPanel = () => {
     </Box>
   );
 };
-
-// Internal API helper call (needed since authService didn't have register yet)
-import api from '../services/api';
 
 export default AdminPanel;
