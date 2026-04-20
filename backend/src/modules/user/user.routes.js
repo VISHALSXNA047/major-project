@@ -12,10 +12,4 @@ router.patch('/me', auth('STUDENT'), validate(userValidation.updateStudentProfil
 // HOD Approval endpoints
 router.post('/approve/:studentId', auth('HOD'), validate(userValidation.approveUpdate), userController.handleHODApproval);
 
-// Admin User Management
-router.get('/', auth('ADMIN'), userController.getAllUsers);
-router.get('/:userId', auth('ADMIN'), userController.getUser);
-router.patch('/:userId', auth('ADMIN'), userController.updateUser);
-router.delete('/:userId', auth('ADMIN'), userController.deleteUser);
-
 module.exports = router;

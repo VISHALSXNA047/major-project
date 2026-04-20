@@ -10,7 +10,6 @@ const router = express.Router();
 router.post('/', auth('ADMIN', 'HOD'), validate(timetableValidation.createSchedule), timetableController.createSchedule);
 
 // Accessible by all authenticated users to view
-router.get('/', auth(), timetableController.getMyTimetable);
 router.get('/:batch', auth(), timetableController.getBatchTimetable);
 
 module.exports = router;

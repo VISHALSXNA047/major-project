@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { Grid, Paper, Typography, Box, Card, CardContent, useTheme, Skeleton } from '@mui/material';
-import { TrendingUp, Users, Calendar, Award, Bell } from 'lucide-react';
+import React from 'react';
+import { Grid, Paper, Typography, Box, Card, CardContent, useTheme } from '@mui/material';
+import { TrendingUp, Users, Calendar, Award } from 'lucide-react';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, 
   Tooltip, ResponsiveContainer, AreaChart, Area 
 } from 'recharts';
-import adminService from '../services/adminService';
-import { useSnackbar } from 'notistack';
 
 const data = [
   { name: 'Mon', attendance: 85, marks: 78 },
@@ -16,19 +14,15 @@ const data = [
   { name: 'Fri', attendance: 90, marks: 84 },
 ];
 
-const StatCard = ({ title, value, icon, color, loading }) => (
-  <Card sx={{ height: '100%', borderRadius: 4, boxShadow: '0 4px 20px rgba(0,0,0,0.03)' }}>
+const StatCard = ({ title, value, icon, color }) => (
+  <Card sx={{ height: '100%', borderRadius: 4 }}>
     <CardContent>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box>
-          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, textTransform: 'uppercase' }}>{title}</Typography>
-          {loading ? (
-            <Skeleton width={80} height={40} />
-          ) : (
-            <Typography variant="h4" sx={{ mt: 1, fontWeight: 800 }}>{value}</Typography>
-          )}
+          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>{title}</Typography>
+          <Typography variant="h4" sx={{ mt: 1, fontWeight: 800 }}>{value}</Typography>
         </Box>
-        <Box sx={{ p: 1.5, borderRadius: 3, bgcolor: `${color}15`, color: `${color}.main`, display: 'flex' }}>
+        <Box sx={{ p: 1.5, borderRadius: 3, bgcolor: `${color}.light`, color: `${color}.main`, display: 'flex' }}>
           {icon}
         </Box>
       </Box>
@@ -38,133 +32,56 @@ const StatCard = ({ title, value, icon, color, loading }) => (
 
 const Dashboard = () => {
   const theme = useTheme();
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const { enqueueSnackbar } = useSnackbar();
-
-  useEffect(() => {
-    fetchStats();
-  }, []);
-
-  const fetchStats = async () => {
-    try {
-      setLoading(true);
-      const response = await adminService.getDashboardStats();
-      if (response.success) {
-        setStats(response.data);
-      }
-    } catch (error) {
-      console.error('Stats loading failed', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <Box>
-      <Typography variant="h4" sx={{ mb: 4, fontWeight: 800 }}>Institutional Overview</Typography>
+      <Typography variant="h4" sx={{ mb: 4, fontWeight: 800 }}>Dashboard Overview</Typography>
       
       <Grid container spacing={3}>
         <Grid item xs={12} sm={6} md={3}>
-          <StatCard 
-            title="Attendance" 
-            value={`${stats?.attendance || 0}%`} 
-            icon={<Calendar size={24}/>} 
-            color="primary" 
-            loading={loading}
-          />
+          <StatCard title="Overall Attendance" value="92%" icon={<Calendar size={24}/>} color="primary" />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <StatCard 
-            title="Pending tasks" 
-            value={stats?.assignments || 0} 
-            icon={<TrendingUp size={24}/>} 
-            color="secondary" 
-            loading={loading}
-          />
+          <StatCard title="Pending Assignments" value="03" icon={<TrendingUp size={24}/>} color="secondary" />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <StatCard 
-            title="Active Courses" 
-            value={stats?.courses || 0} 
-            icon={<Users size={24}/>} 
-            color="success" 
-            loading={loading}
-          />
+          <StatCard title="Active Courses" value="06" icon={<Users size={24}/>} color="success" />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <StatCard 
-            title="Grade Index" 
-            value={stats?.gradePoint || 0} 
-            icon={<Award size={24}/>} 
-            color="warning" 
-            loading={loading}
-          />
+          <StatCard title="Grade Point" value="8.4" icon={<Award size={24}/>} color="warning" />
         </Grid>
 
         <Grid item xs={12} md={8}>
-          <Paper sx={{ p: 3, borderRadius: 4, height: 450, boxShadow: '0 10px 40px rgba(0,0,0,0.04)' }}>
-            <Typography variant="h6" sx={{ mb: 4, fontWeight: 700 }}>Performance Analytics</Typography>
-            <ResponsiveContainer width="100%" height="80%">
+          <Paper sx={{ p: 3, borderRadius: 4, height: 400 }}>
+            <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>Weekly Performance</Typography>
+            <ResponsiveContainer width="100%" height="90%">
               <AreaChart data={data}>
                 <defs>
                   <linearGradient id="colorAtt" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={theme.palette.primary.main} stopOpacity={0.15}/>
+                    <stop offset="5%" stopColor={theme.palette.primary.main} stopOpacity={0.8}/>
                     <stop offset="95%" stopColor={theme.palette.primary.main} stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} />
-                <Tooltip 
-                  contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.1)' }}
-                />
-                <Area 
-                  type="monotone" 
-                  dataKey="attendance" 
-                  stroke={theme.palette.primary.main} 
-                  strokeWidth={4}
-                  fillOpacity={1} 
-                  fill="url(#colorAtt)" 
-                />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
+                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
+                <Tooltip />
+                <Area type="monotone" dataKey="attendance" stroke={theme.palette.primary.main} fillOpacity={1} fill="url(#colorAtt)" />
               </AreaChart>
             </ResponsiveContainer>
           </Paper>
         </Grid>
 
         <Grid item xs={12} md={4}>
-          <Paper sx={{ p: 3, borderRadius: 4, height: 450, boxShadow: '0 10px 40px rgba(0,0,0,0.4)', overflow: 'hidden' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Bell size={20} color={theme.palette.primary.main} />
-                <Typography variant="h6" sx={{ fontWeight: 700 }}>Recent Activity</Typography>
-              </Box>
-              <Chip label="Live" size="small" color="error" variant="soft" sx={{ fontWeight: 800, fontSize: '0.6rem' }} />
-            </Box>
-            
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-              {loading ? (
-                [1, 2, 3, 4].map(i => <Skeleton key={i} height={60} sx={{ borderRadius: 3 }} />)
-              ) : (
-                [1, 2, 3, 4].map((i) => (
-                  <Box key={i} sx={{ 
-                    p: 2, 
-                    borderRadius: 3, 
-                    bgcolor: '#f8fafc', 
-                    borderLeft: '4px solid', 
-                    borderColor: i % 2 === 0 ? 'primary.main' : 'secondary.main',
-                    transition: 'transform 0.2s',
-                    '&:hover': { transform: 'scale(1.02)', bgcolor: '#f1f5f9' }
-                  }}>
-                    <Typography variant="body2" sx={{ fontWeight: 800 }}>
-                      {i % 2 === 0 ? 'New Assignment' : 'Attendance Marked'}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {i % 2 === 0 ? 'Cloud Computing • 2 hrs ago' : 'Systems Design • 4 hrs ago'}
-                    </Typography>
-                  </Box>
-                ))
-              )}
+          <Paper sx={{ p: 3, borderRadius: 4, height: 400 }}>
+            <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>Recent Activity</Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              {[1, 2, 3, 4].map((i) => (
+                <Box key={i} sx={{ p: 2, borderRadius: 3, bgcolor: 'background.default', borderLeft: '4px solid', borderColor: 'primary.main' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 700 }}>Assignment Submitted</Typography>
+                  <Typography variant="caption" color="text.secondary">Cloud Computing • 2 hours ago</Typography>
+                </Box>
+              ))}
             </Box>
           </Paper>
         </Grid>

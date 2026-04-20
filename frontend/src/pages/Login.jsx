@@ -38,7 +38,7 @@ const Login = () => {
       if (response.success) {
         dispatch(setCredentials({ 
           user: response.data.user, 
-          tokens: response.data.tokens 
+          token: response.data.tokens.access.token 
         }));
         enqueueSnackbar('Login successful!', { variant: 'success' });
         navigate('/dashboard');
