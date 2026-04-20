@@ -50,6 +50,46 @@ class UserController {
       data: updatedProfile,
     });
   });
+
+  getAllUsers = catchAsync(async (req, res) => {
+    const filter = req.query.role ? { role: req.query.role } : {};
+    const result = await userService.getUsers(filter);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'Users retrieved',
+      data: result,
+    });
+  });
+
+  getUser = catchAsync(async (req, res) => {
+    const result = await userService.getUserById(req.params.userId);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'User retrieved',
+      data: result,
+    });
+  });
+
+  updateUser = catchAsync(async (req, res) => {
+    const result = await userService.updateUser(req.params.userId, req.body);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: 'User updated successfully',
+      data: result,
+    });
+  });
+
+  deleteUser = catchAsync(async (req, res) => {
+    await userService.deleteUser(req.params.userId);
+    sendResponse(res, {
+      statusCode: httpStatus.NO_CONTENT,
+      success: true,
+      message: 'User deleted successfully',
+    });
+  });
 }
 
 module.exports = new UserController();

@@ -13,6 +13,21 @@ class UserRepository {
     return User.findOne({ email }).populate('profileRef');
   }
 
+  async findAll(filter = {}, options = {}) {
+    return User.find(filter).populate('profileRef');
+  }
+
+  async deleteById(id) {
+    const user = await User.findById(id);
+    if (!user) return null;
+    
+    // Cleanup profiles
+    if (user.role === 'STUDENT') await StudentProfile.deleteOne({ userId: id });
+    if (user.role === 'FACULTY' || user.role === 'HOD') await FacultyProfile.deleteOne({ userId: id });
+    
+    return User.findByIdAndDelete(id);
+  }
+
   async update(id, updateBody) {
     return User.findByIdAndUpdate(id, updateBody, { new: true });
   }

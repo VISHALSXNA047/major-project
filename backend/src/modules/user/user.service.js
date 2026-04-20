@@ -76,6 +76,34 @@ class UserService {
     
     return { user, profile };
   }
+
+  async getUsers(filter = {}) {
+    return userRepository.findAll(filter);
+  }
+
+  async getUserById(id) {
+    const user = await userRepository.findById(id);
+    if (!user) {
+      throw new ApiError(httpStatus.NOT_FOUND, 'User not found');
+    }
+    return user;
+  }
+
+  async updateUser(id, updateBody) {
+    const user = await userRepository.update(id, updateBody);
+    if (!user) {
+      throw new ApiError(httpStatus.NOT_FOUND, 'User not found');
+    }
+    return user;
+  }
+
+  async deleteUser(id) {
+    const user = await userRepository.deleteById(id);
+    if (!user) {
+      throw new ApiError(httpStatus.NOT_FOUND, 'User not found');
+    }
+    return user;
+  }
 }
 
 module.exports = new UserService();
