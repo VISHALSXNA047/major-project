@@ -1,18 +1,19 @@
 const express = require('express');
 const auth = require('../../common/middleware/auth.middleware');
-const validate = require('../../common/middleware/validate');
-const assignmentValidation = require('./assignment.validation');
 const assignmentController = require('./assignment.controller');
 
 const router = express.Router();
 
-// Faculty & HOD can create assignments
-router.post('/', auth('FACULTY', 'HOD'), validate(assignmentValidation.createAssignment), assignmentController.createAssignment);
+// Faculty/HOD/Admin can publish tasks
+router.post('/', auth('FACULTY', 'HOD', 'ADMIN'), assignmentController.createAssignment);
 
-// Students can submit assignments
-router.post('/submit/:assignmentId', auth('STUDENT'), validate(assignmentValidation.submitAssignment), assignmentController.submitAssignment);
+// Faculty can view all submissions for a task
+router.get('/:assignmentId/submissions', auth('FACULTY', 'HOD', 'ADMIN'), assignmentController.getSubmissions);
 
-// List assignments for the current scope
-router.get('/', auth(), assignmentController.listAssignments);
+// Students can see their task dashboard
+router.get('/my-dashboard', auth('STUDENT'), assignmentController.getStudentDashboard);
+
+// Students submit work
+router.post('/:assignmentId/submit', auth('STUDENT'), assignmentController.submitAssignment);
 
 module.exports = router;

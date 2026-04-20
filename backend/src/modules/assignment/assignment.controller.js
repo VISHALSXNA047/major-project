@@ -4,16 +4,13 @@ const { catchAsync, sendResponse } = require('../../common/utils/apiProxy');
 
 /**
  * Assignment Controller
- * Entry points for faculty task distribution and student response ingestion
  */
 class AssignmentController {
   createAssignment = catchAsync(async (req, res) => {
     const result = await assignmentService.createAssignment(req.user.id, req.user.tenantId, req.body);
-    
     sendResponse(res, {
       statusCode: httpStatus.CREATED,
       success: true,
-      message: 'Assignment created and distributed',
       data: result,
     });
   });
@@ -21,24 +18,29 @@ class AssignmentController {
   submitAssignment = catchAsync(async (req, res) => {
     const { assignmentId } = req.params;
     const result = await assignmentService.submitWork(req.user.id, req.user.tenantId, assignmentId, req.body);
-    
     sendResponse(res, {
-      statusCode: httpStatus.CREATED,
+      statusCode: httpStatus.OK,
       success: true,
-      message: result.isLate ? 'Submission received (LATE)' : 'Submission received ON TIME',
       data: result,
     });
   });
 
-  listAssignments = catchAsync(async (req, res) => {
-    const { subjectId } = req.query;
-    const assignments = await assignmentService.getTasks(subjectId, req.user.tenantId);
-    
+  getStudentDashboard = catchAsync(async (req, res) => {
+    const data = await assignmentService.getStudentTasks(req.user.id, req.user.tenantId);
     sendResponse(res, {
       statusCode: httpStatus.OK,
       success: true,
-      message: 'Assignments retrieved',
-      data: assignments,
+      data,
+    });
+  });
+
+  getSubmissions = catchAsync(async (req, res) => {
+    const { assignmentId } = req.params;
+    const data = await assignmentService.getAssignmentSubmissions(assignmentId, req.user.tenantId);
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      data,
     });
   });
 }

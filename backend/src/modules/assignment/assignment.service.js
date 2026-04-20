@@ -14,13 +14,12 @@ class AssignmentService {
     return assignmentRepository.saveAssignment({
       ...taskData,
       tenantId,
-      faculty: facultyId,
+      facultyId,
     });
   }
 
   /**
    * Submit Student Work
-   * Automatically enforces deadline compliance
    */
   async submitWork(studentId, tenantId, assignmentId, submissionData) {
     const assignment = await assignmentRepository.findAssignmentById(assignmentId);
@@ -28,20 +27,42 @@ class AssignmentService {
       throw new ApiError(httpStatus.NOT_FOUND, 'Assignment not found');
     }
 
-    // Business Logic: Automated Late Flagging
     const isLate = new Date() > new Date(assignment.deadline);
 
     return assignmentRepository.saveSubmission({
       ...submissionData,
-      assignment: assignmentId,
-      student: studentId,
+      assignmentId,
+      studentId,
       tenantId,
       isLate,
     });
   }
 
-  async getTasks(subjectId, tenantId) {
-    return assignmentRepository.listAssignmentsBySubject(subjectId, tenantId);
+  /**
+   * Get Student Task List with Submission Status
+   */
+  async getStudentTasks(studentId, tenantId) {
+    const assignments = await assignmentRepository.listAllAssignments(tenantId);
+    const submissions = await assignmentRepository.findStudentSubmissions(studentId, tenantId);
+
+    return assignments.map(a => {
+      const submission = submissions.find(s => s.assignmentId.toString() === a._id.toString());
+      return {
+        ...a.toObject(),
+        status: submission ? (submission.isLate ? 'SUBMITTED_LATE' : 'SUBMITTED') : (new Date() > new Date(a.deadline) ? 'OVERDUE' : 'PENDING'),
+        submittedAt: submission?.submittedAt,
+        fileUrl: submission?.fileUrl
+      };
+    });
+  }
+
+  async getFacultyTasks(facultyId, tenantId) {
+    // Basic implementation: List all and maybe filter by facultyId if required
+    return assignmentRepository.listAllAssignments(tenantId);
+  }
+
+  async getAssignmentSubmissions(assignmentId, tenantId) {
+    return assignmentRepository.listSubmissionsByAssignment(assignmentId, tenantId);
   }
 }
 

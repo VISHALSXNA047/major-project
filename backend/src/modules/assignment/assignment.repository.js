@@ -10,19 +10,32 @@ class AssignmentRepository {
   }
 
   async findAssignmentById(id) {
-    return Assignment.findById(id);
+    return Assignment.findById(id).populate('subjectId', 'name code');
   }
 
   async saveSubmission(data) {
-    return Submission.create(data);
+    // Upsert submission if student submits again (re-upload)
+    return Submission.findOneAndUpdate(
+      { assignmentId: data.assignmentId, studentId: data.studentId, tenantId: data.tenantId },
+      data,
+      { upsert: true, new: true }
+    );
   }
 
   async listAssignmentsBySubject(subjectId, tenantId) {
-    return Assignment.find({ subjectId, tenantId }).sort({ deadline: 1 });
+    return Assignment.find({ subjectId, tenantId }).sort({ deadline: 1 }).populate('subjectId', 'name code');
+  }
+
+  async listAllAssignments(tenantId) {
+    return Assignment.find({ tenantId }).sort({ deadline: 1 }).populate('subjectId', 'name code');
   }
 
   async listSubmissionsByAssignment(assignmentId, tenantId) {
-    return Submission.find({ assignmentId, tenantId }).populate('studentId', 'name email');
+    return Submission.find({ assignmentId, tenantId }).populate('studentId', 'email');
+  }
+
+  async findStudentSubmissions(studentId, tenantId) {
+    return Submission.find({ studentId, tenantId });
   }
 }
 

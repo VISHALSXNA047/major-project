@@ -1,8 +1,13 @@
 import api from './api';
 
 const assignmentService = {
-  getAssignments: async () => {
-    const response = await api.get('/assignments');
+  getStudentDashboard: async () => {
+    const response = await api.get('/assignments/my-dashboard');
+    return response.data;
+  },
+
+  submitAssignment: async (assignmentId, data) => {
+    const response = await api.post(`/assignments/${assignmentId}/submit`, data);
     return response.data;
   },
 
@@ -11,8 +16,8 @@ const assignmentService = {
     return response.data;
   },
 
-  submitAssignment: async (id, data) => {
-    const response = await api.post(`/assignments/submit/${id}`, data);
+  getSubmissions: async (assignmentId) => {
+    const response = await api.get(`/assignments/${assignmentId}/submissions`);
     return response.data;
   }
 };
