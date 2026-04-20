@@ -5,6 +5,8 @@ import { store } from './store';
 import MainLayout from './components/layout/MainLayout';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import StudentPanel from './pages/StudentPanel';
 import FacultyPanel from './pages/FacultyPanel';
 import FeesPanel from './pages/FeesPanel';
@@ -57,6 +59,24 @@ function App() {
               element={
                 <AnonymousRoute>
                   <Login />
+                </AnonymousRoute>
+              } 
+            />
+
+            <Route 
+              path="/forgot-password" 
+              element={
+                <AnonymousRoute>
+                  <ForgotPassword />
+                </AnonymousRoute>
+              } 
+            />
+
+            <Route 
+              path="/reset-password" 
+              element={
+                <AnonymousRoute>
+                  <ResetPassword />
                 </AnonymousRoute>
               } 
             />

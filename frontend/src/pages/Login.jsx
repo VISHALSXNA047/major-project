@@ -153,7 +153,7 @@ const Login = () => {
             </Box>
 
             <Typography variant="body2" sx={{ mt: 4, color: 'text.secondary', textAlign: 'center' }}>
-              Forgot your password? <Box component="span" sx={{ color: 'primary.main', fontWeight: 600, cursor: 'pointer' }}>Reset here</Box>
+              Forgot your password? <Box component="span" sx={{ color: 'primary.main', fontWeight: 600, cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }} onClick={() => navigate('/forgot-password')}>Reset here</Box>
             </Typography>
           </Paper>
         </motion.div>
